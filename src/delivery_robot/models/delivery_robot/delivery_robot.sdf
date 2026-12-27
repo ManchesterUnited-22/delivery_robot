@@ -565,7 +565,7 @@
       <wheel_radius>0.15</wheel_radius>
 
       <steering_limit>0.5</steering_limit>
-
+      <steer_p_gain>10.0</steer_p_gain>
       <min_velocity>-1.0</min_velocity>
       <max_velocity>1.0</max_velocity>
 

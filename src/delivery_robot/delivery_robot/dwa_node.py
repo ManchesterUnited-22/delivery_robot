@@ -294,81 +294,38 @@ class DWANode(Node):
                 self.get_clock().now().nanoseconds * 1e-9
             )
 
-        # ==================================================
-        # KIỂM TRA ĐÃ ĐI HẾT WAYPOINT CHƯA
+                # ==================================================
+        # BÁM ĐƯỜNG THEO ĐIỂM NHÌN TRƯỚC (LOOKAHEAD)
         # ==================================================
 
-        if (
-            self.current_waypoint_index
-            >= len(self.global_path)
-        ):
+        robot_xy = (self.robot_pose[0], self.robot_pose[1])
 
+        # Đã tới đích cuối
+        if math.dist(robot_xy, self.global_path[-1]) < self.waypoint_tolerance:
+            self.arrived = True
             self.stop_robot()
-
+            self.report_arrival()
             return
 
-        # ==================================================
-        # LẤY WAYPOINT HIỆN TẠI
-        # ==================================================
+        # Điểm trên đường gần xe nhất (chỉ xét về phía trước)
+        start = self.current_waypoint_index
+        end = min(start + 6, len(self.global_path))
 
-        self.goal = self.global_path[
-            self.current_waypoint_index
-        ]
-
-        goal_x = self.goal[0]
-        goal_y = self.goal[1]
-
-        robot_x = self.robot_pose[0]
-        robot_y = self.robot_pose[1]
-
-        # ==================================================
-        # TÍNH KHOẢNG CÁCH
-        # ==================================================
-
-        distance = math.sqrt(
-            (goal_x - robot_x) ** 2
-            + (goal_y - robot_y) ** 2
+        self.current_waypoint_index = min(
+            range(start, end),
+            key=lambda j: math.dist(robot_xy, self.global_path[j])
         )
 
-        # ==================================================
-        # ĐÃ TỚI WAYPOINT
-        # ==================================================
+        # Điểm đầu tiên cách xe ít nhất 1.5 m
+        lookahead = 1.5
 
-        if distance < self.waypoint_tolerance:
-
-            self.get_logger().info(
-                f"Da toi waypoint "
-                f"{self.current_waypoint_index + 1}/"
-                f"{len(self.global_path)}: "
-                f"({goal_x:.1f}, {goal_y:.1f})"
-            )
-
-            self.current_waypoint_index += 1
-
-            # ==================================================
-            # ĐÃ TỚI ĐÍCH CUỐI
-            # ==================================================
-
-            if (
-                self.current_waypoint_index
-                >= len(self.global_path)
-            ):
-
-                self.arrived = True
-
-                self.stop_robot()
-
-                self.report_arrival()
-
-                return
-
-            # Chuyển sang waypoint tiếp theo
-            self.goal = self.global_path[
-                self.current_waypoint_index
-            ]
-
-            return
-
+        self.goal = next(
+            (
+                p for p in self.global_path[self.current_waypoint_index:]
+                if math.dist(robot_xy, p) >= lookahead
+            ),
+            self.global_path[-1]
+        )
         # ==================================================
         # DWA
         # ==================================================

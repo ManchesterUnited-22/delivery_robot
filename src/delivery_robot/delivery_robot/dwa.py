@@ -47,7 +47,7 @@ class DWAPlanner:
         # KHOẢNG CÁCH AN TOÀN
         # ==============================
 
-        self.safe_distance = 1.0
+        self.safe_distance = 0.5
 
     # ==================================
     # NORMALIZE ANGLE

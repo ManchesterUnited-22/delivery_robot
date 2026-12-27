@@ -100,9 +100,12 @@ class AStarPlanner:
             # Xét các node lân cận
             for neighbor in self.get_neighbors(current):
 
-                tentative_g = (
-                    g_score[current] + 1.0
+                edge = sum(
+                    not self.map.is_free(neighbor[0] + i, neighbor[1] + j)
+                    for i in range(-2, 3)
+                    for j in range(-2, 3)
                 )
+                tentative_g = g_score[current] + 1.0 + 0.1 * edge
 
                 # Nếu tìm được đường tốt hơn
                 if tentative_g < g_score.get(
