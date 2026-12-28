@@ -1,31 +1,44 @@
+import atexit
 import os
+import shutil
+import sys
+import tempfile
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import (
+    get_package_share_directory
+)
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, TimerAction
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+
+from launch.actions import (
+    ExecuteProcess,
+    RegisterEventHandler,
+    TimerAction,
+    LogInfo,
+    EmitEvent
+)
+
+from launch.event_handlers import OnProcessExit
+from launch.events import Shutdown
+
 from launch_ros.actions import Node
+
+from delivery_robot.campus import (
+    WORLD,
+    START,
+    create_world
+)
 
 
 def generate_launch_description():
 
-    package_dir = get_package_share_directory("delivery_robot")
+    # =====================================================
+    # PACKAGE PATH
+    # =====================================================
 
-    # Map mặc định: map lớn (10 ô ghép lại, 210 m x 60 m).
-    # Muốn chạy map gốc:  ros2 launch delivery_robot demo.launch.py \
-    #                        world:=delivery_world_1x.sdf
-    world_arg = DeclareLaunchArgument(
-        "world",
-        default_value="delivery_world_10x.sdf",
-        description="Tên file world trong thư mục worlds/",
+    package_dir = get_package_share_directory(
+        "delivery_robot"
     )
-
-    world_file = PathJoinSubstitution([
-        package_dir,
-        "worlds",
-        LaunchConfiguration("world"),
-    ])
 
     robot_file = os.path.join(
         package_dir,
@@ -34,10 +47,27 @@ def generate_launch_description():
         "delivery_robot.sdf"
     )
 
-    # =========================================================
-    # GAZEBO
-    # =========================================================
-    gazebo = ExecuteProcess(
+    # =====================================================
+    # GENERATE CAMPUS WORLD
+    # =====================================================
+
+    directory = tempfile.mkdtemp(
+        prefix="delivery_campus_"
+    )
+
+    atexit.register(
+        shutil.rmtree,
+        directory,
+        ignore_errors=True
+    )
+
+    world_file = create_world(directory)
+
+    # =====================================================
+    # GAZEBO SIM
+    # =====================================================
+
+    gz = ExecuteProcess(
         cmd=[
             "gz",
             "sim",
@@ -47,139 +77,191 @@ def generate_launch_description():
         output="screen"
     )
 
-    # =========================================================
+    # =====================================================
     # SPAWN ROBOT
-    # =========================================================
-    spawn_robot = Node(
+    # =====================================================
+
+    spawn = Node(
         package="ros_gz_sim",
         executable="create",
+
         arguments=[
+            "-world", WORLD,
             "-name", "delivery_robot",
             "-file", robot_file,
-            "-x", "-14.0",
-            "-y", "-1.0",
+
+            "-x", str(START[0]),
+            "-y", str(START[1]),
             "-z", "0.2",
+            "-Y", "0.0"
         ],
-        output="screen",
+
+        output="screen"
     )
 
-    # =========================================================
-    # CMD_VEL BRIDGE
-    # =========================================================
-    cmd_vel_bridge = Node(
+    # =====================================================
+    # CLOCK BRIDGE
+    # =====================================================
+
+    clock = Node(
         package="ros_gz_bridge",
         executable="parameter_bridge",
+
         arguments=[
-            "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist"
+            f"/world/{WORLD}/clock"
+            "@rosgraph_msgs/msg/Clock"
+            "[gz.msgs.Clock"
         ],
-        output="screen",
+
+        remappings=[
+            (
+                f"/world/{WORLD}/clock",
+                "/clock"
+            )
+        ],
+
+        output="screen"
     )
 
-    # =========================================================
-    # LIDAR BRIDGE
-    # =========================================================
-    lidar_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan"
-        ],
-        output="screen",
-    )
+    # =====================================================
+    # SENSOR BRIDGES
+    # =====================================================
 
-    # =========================================================
-    # IMU BRIDGE
-    # =========================================================
-    imu_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/imu@sensor_msgs/msg/Imu[gz.msgs.IMU"
-        ],
-        output="screen",
-    )
+    topics = [
 
-    # =========================================================
-    # CAMERA BRIDGE
-    # =========================================================
-    camera_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image"
-        ],
-        output="screen",
-    )
+        "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
 
-    # =========================================================
-    # GPS BRIDGE
-    # =========================================================
-    gps_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/gps@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat"
-        ],
-        output="screen",
-    )
+        "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
 
-    # =========================================================
-    # ODOMETRY BRIDGE
-    # =========================================================
-    odom_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/model/delivery_robot/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry"
-        ],
-        output="screen",
-    )
+        "/imu@sensor_msgs/msg/Imu[gz.msgs.IMU",
 
-    # =========================================================
-    # A*
-    # =========================================================
-    a_star_node = Node(
+        "/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image",
+
+        "/gps@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat",
+
+        "/model/delivery_robot/odometry"
+        "@nav_msgs/msg/Odometry[gz.msgs.Odometry",
+
+    ]
+
+    bridges = [
+
+        Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            arguments=[item],
+            output="screen"
+        )
+
+        for item in topics
+    ]
+
+    # =====================================================
+    # GLOBAL PATH PLANNER - A STAR
+    # =====================================================
+
+    a_star = Node(
         package="delivery_robot",
         executable="a_star_node",
-        output="screen",
+
+        parameters=[
+            {
+                "use_sim_time": True
+            }
+        ],
+
+        output="screen"
     )
 
-    # =========================================================
-    # DWA
-    # =========================================================
-    dwa_node = Node(
+    # =====================================================
+    # LOCAL PATH PLANNER - DWA
+    # =====================================================
+
+    dwa = Node(
         package="delivery_robot",
         executable="dwa_node",
-        output="screen",
+
+        parameters=[
+            {
+                "use_sim_time": True
+            }
+        ],
+
+        output="screen"
     )
 
-    # =========================================================
-    # LAUNCH ALL
-    # =========================================================
+    # =====================================================
+    # MISSION CONTROLLER
+    # =====================================================
+
+    mission = ExecuteProcess(
+        cmd=[
+            sys.executable,
+            "-m",
+            "delivery_robot.mission_node",
+            "--ros-args",
+            "-p",
+            "use_sim_time:=true"
+        ],
+
+        output="screen"
+    )
+
+    # =====================================================
+    # START AFTER SUCCESSFUL ROBOT SPAWN
+    # =====================================================
+
+    def after_spawn(event, context):
+
+        if event.returncode != 0:
+
+            return [
+
+                LogInfo(
+                    msg="Spawn robot that bai"
+                ),
+
+                EmitEvent(
+                    event=Shutdown(
+                        reason="Spawn failed"
+                    )
+                )
+
+            ]
+
+        return [
+
+            TimerAction(
+                period=3.0,
+
+                actions=[
+                    a_star,
+                    dwa,
+                    mission
+                ]
+            )
+
+        ]
+
+    # =====================================================
+    # LAUNCH DESCRIPTION
+    # =====================================================
+
     return LaunchDescription([
 
-        world_arg,
+        gz,
 
-        # Gazebo
-        gazebo,
+        clock,
 
-        # Robot
-        spawn_robot,
+        *bridges,
 
-        # Bridges
-        cmd_vel_bridge,
-        lidar_bridge,
-        imu_bridge,
-        camera_bridge,
-        gps_bridge,
-        odom_bridge,
-
-        # Chờ Gazebo ổn định rồi chạy thuật toán
-        TimerAction(
-            period=3.0,
-            actions=[
-                a_star_node,
-                dwa_node,
-            ]
+        RegisterEventHandler(
+            OnProcessExit(
+                target_action=spawn,
+                on_exit=after_spawn
+            )
         ),
+
+        spawn
+
     ])

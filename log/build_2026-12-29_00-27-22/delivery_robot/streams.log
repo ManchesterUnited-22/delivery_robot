@@ -1,0 +1,19 @@
+[1.564s] Invoking command in '/home/lap/delivery_robot_ws/build/delivery_robot': PYTHONPATH=/home/lap/delivery_robot_ws/build/delivery_robot/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/lap/delivery_robot_ws/build/delivery_robot/build --no-deps symlink_data
+[1.894s] running develop
+[2.062s] running egg_info
+[2.084s] writing delivery_robot.egg-info/PKG-INFO
+[2.084s] writing dependency_links to delivery_robot.egg-info/dependency_links.txt
+[2.085s] writing entry points to delivery_robot.egg-info/entry_points.txt
+[2.085s] writing requirements to delivery_robot.egg-info/requires.txt
+[2.085s] writing top-level names to delivery_robot.egg-info/top_level.txt
+[2.130s] reading manifest file 'delivery_robot.egg-info/SOURCES.txt'
+[2.134s] writing manifest file 'delivery_robot.egg-info/SOURCES.txt'
+[2.153s] running build_ext
+[2.155s] Creating /home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages/delivery-robot.egg-link (link to .)
+[2.156s] Installing a_star_node script to /home/lap/delivery_robot_ws/install/delivery_robot/lib/delivery_robot
+[2.158s] Installing auto_controller script to /home/lap/delivery_robot_ws/install/delivery_robot/lib/delivery_robot
+[2.159s] Installing dwa_node script to /home/lap/delivery_robot_ws/install/delivery_robot/lib/delivery_robot
+[2.159s] 
+[2.159s] Installed /home/lap/delivery_robot_ws/build/delivery_robot
+[2.160s] running symlink_data
+[2.196s] Invoked command in '/home/lap/delivery_robot_ws/build/delivery_robot' returned '0': PYTHONPATH=/home/lap/delivery_robot_ws/build/delivery_robot/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/lap/delivery_robot_ws/build/delivery_robot/build --no-deps symlink_data

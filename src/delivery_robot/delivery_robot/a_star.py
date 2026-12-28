@@ -38,6 +38,63 @@ class AStarPlanner:
             if self.map.is_free(nx, ny):
                 yield nx, ny
 
+    def right_lane_cost(self, current, neighbor):
+
+        dx = neighbor[0] - current[0]
+        dy = neighbor[1] - current[1]
+
+        x, y = self.map.grid_to_world(*neighbor)
+
+        lane_cost = 0.0
+
+        # ==========================================
+        # ĐƯỜNG CHÍNH NẰM NGANG
+        # ==========================================
+
+        if dx != 0:
+
+            row = round(y / self.map.TILE_H)
+
+            road_center_y = row * self.map.TILE_H
+
+            if (
+                0 <= row < self.map.rows
+                and abs(y - road_center_y) <= 2.6
+            ):
+
+                preferred_y = road_center_y - 1.0 * dx
+
+                lane_cost = 0.9 * abs(
+                    y - preferred_y
+                )
+
+        # ==========================================
+        # ĐẠI LỘ NẰM DỌC
+        # ==========================================
+
+        elif dy != 0:
+
+            col = round(
+                (x + 19.6) / self.map.TILE_W
+            )
+
+            road_center_x = (
+                -19.6 + col * self.map.TILE_W
+            )
+
+            if (
+                0 <= col < self.map.cols
+                and abs(x - road_center_x) <= 1.4
+            ):
+
+                preferred_x = road_center_x + 0.5 * dy
+
+                lane_cost = 0.9 * abs(
+                    x - preferred_x
+                )
+
+        return lane_cost
+
     def plan(self, start_world, goal_world):
         """
         Tìm đường từ start đến goal.
@@ -105,7 +162,7 @@ class AStarPlanner:
                     for i in range(-2, 3)
                     for j in range(-2, 3)
                 )
-                tentative_g = g_score[current] + 1.0 + 0.1 * edge
+                tentative_g = (g_score[current] + 1.0 + 0.1 * edge + self.right_lane_cost(current, neighbor))
 
                 # Nếu tìm được đường tốt hơn
                 if tentative_g < g_score.get(
