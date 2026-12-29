@@ -1,0 +1,283 @@
+[0.000000] (-) TimerEvent: {}
+[0.000603] (DeliveryDualView) JobQueued: {'identifier': 'DeliveryDualView', 'dependencies': OrderedDict()}
+[0.001026] (delivery_robot) JobQueued: {'identifier': 'delivery_robot', 'dependencies': OrderedDict()}
+[0.001358] (DeliveryDualView) JobStarted: {'identifier': 'DeliveryDualView'}
+[0.027499] (delivery_robot) JobStarted: {'identifier': 'delivery_robot'}
+[0.035151] (DeliveryDualView) JobProgress: {'identifier': 'DeliveryDualView', 'progress': 'cmake'}
+[0.036582] (DeliveryDualView) Command: {'cmd': ['/usr/bin/cmake', '/home/lap/delivery_robot_ws/native_camera', '-DCMAKE_INSTALL_PREFIX=/home/lap/delivery_robot_ws/install/DeliveryDualView'], 'cwd': '/home/lap/delivery_robot_ws/build/DeliveryDualView', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'USER': 'lap', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'GIT_ASKPASS': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/extensions/git/dist/askpass.sh', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lap', 'OLDPWD': '/home/lap/delivery_robot_ws', 'TERM_PROGRAM_VERSION': '1.151.1', 'VSCODE_IPC_HOOK_CLI': '/run/user/1000/vscode-ipc-15815f26-1f11-42e2-98dd-9fc48cb01e0f.sock', 'ROS_PYTHON_VERSION': '3', 'VSCODE_GIT_ASKPASS_MAIN': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/extensions/git/dist/askpass-main.js', 'VSCODE_GIT_ASKPASS_NODE': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/node', 'VSCODE_PYTHON_AUTOACTIVATE_GUARD': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'WSL_DISTRO_NAME': 'Ubuntu', 'WAYLAND_DISPLAY': 'wayland-0', 'COLCON_PREFIX_PATH': '/home/lap/delivery_robot_ws/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lap', 'NAME': 'LAPTOP-E30TSBVM', 'WSL_INTEROP': '/run/WSL/830_interop', 'PULSE_SERVER': 'unix:/mnt/wslg/PulseServer', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm-256color', 'PATH': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/bin/remote-cli:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Program Files/Eclipse Adoptium/jdk-17.0.13.11-hotspot/bin:/mnt/c/Windows/system32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0/:/mnt/c/Windows/System32/OpenSSH/:/mnt/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA NvDLISR:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/:/mnt/c/WINDOWS/System32/OpenSSH/:/mnt/c/Program Files (x86)/Microsoft SQL Server/160/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/160/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/Client SDK/ODBC/170/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/160/DTS/Binn/:/mnt/c/Program Files (x86)/Microsoft SQL Server/160/DTS/Binn/:/mnt/c/Program Files (x86)/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/150/DTS/Binn/:/mnt/c/Program Files/nodejs/:/mnt/c/xampp:/mnt/c/ProgramData/ComposerSetup/bin:/mnt/c/Program Files/Git/cmd:/mnt/c/Program Files/Docker/Docker/resources/bin:/mnt/d/Flutter/flutter/bin:/mnt/c/Program Files/WSL/:/mnt/c/Users/ASUS/AppData/Local/Programs/Python/Launcher/:/mnt/c/Users/ASUS/scoop/shims:/mnt/c/Users/ASUS/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/ASUS/AppData/Local/Programs/Microsoft VS Code/bin:/mnt/c/Users/ASUS/AppData/Roaming/npm:/mnt/c/Users/ASUS/AppData/Roaming/Composer/vendor/bin:/mnt/c/Users/ASUS/AppData/Local/Pub/Cache/bin:/mnt/d/Flutter/flutter/bin:/mnt/d/Download/antigravity/Antigravity/bin:/mnt/c/msys64/ucrt64/bin:/mnt/d/New folder (5)/ucrt64/bin:/mnt/c/Users/ASUS/AppData/Local/Programs/Microsoft VS Code/bin/copilot-shim:/snap/bin:/home/lap/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/bin/copilot-shim', 'XDG_RUNTIME_DIR': '/run/user/1000', 'DISPLAY': ':0', 'LANG': 'C.UTF-8', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'VSCODE_GIT_IPC_HANDLE': '/run/user/1000/vscode-git-4fdaf3c3a8.sock', 'TERM_PROGRAM': 'vscode', 'AMENT_PREFIX_PATH': '/home/lap/delivery_robot_ws/install/delivery_robot:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'VSCODE_GIT_ASKPASS_EXTRA_ARGS': '', 'PWD': '/home/lap/delivery_robot_ws/build/DeliveryDualView', 'COPILOT_DEBUG_NONCE': '596723fe02b5a08a0204b54d3c3fb062', 'XDG_DATA_DIRS': '/usr/local/share:/usr/share:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/lap/delivery_robot_ws/build/delivery_robot:/home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages:/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'WSL2_GUI_APPS_ENABLED': '1', 'HOSTTYPE': 'x86_64', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor', 'WSLENV': 'VSCODE_WSL_EXT_LOCATION/up'}), 'shell': False}
+[0.100323] (-) TimerEvent: {}
+[0.200774] (-) TimerEvent: {}
+[0.301229] (-) TimerEvent: {}
+[0.401737] (-) TimerEvent: {}
+[0.437513] (DeliveryDualView) StdoutLine: {'line': b'-- The CXX compiler identification is GNU 13.3.0\n'}
+[0.502033] (-) TimerEvent: {}
+[0.602547] (-) TimerEvent: {}
+[0.705184] (-) TimerEvent: {}
+[0.806930] (-) TimerEvent: {}
+[0.909555] (-) TimerEvent: {}
+[1.012056] (-) TimerEvent: {}
+[1.113730] (-) TimerEvent: {}
+[1.214212] (-) TimerEvent: {}
+[1.314784] (-) TimerEvent: {}
+[1.397315] (DeliveryDualView) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info\n'}
+[1.401374] (delivery_robot) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/home/lap/delivery_robot_ws/build/delivery_robot/build', '--no-deps', 'symlink_data'], 'cwd': '/home/lap/delivery_robot_ws/build/delivery_robot', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'USER': 'lap', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'GIT_ASKPASS': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/extensions/git/dist/askpass.sh', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lap', 'OLDPWD': '/home/lap/delivery_robot_ws', 'TERM_PROGRAM_VERSION': '1.151.1', 'VSCODE_IPC_HOOK_CLI': '/run/user/1000/vscode-ipc-15815f26-1f11-42e2-98dd-9fc48cb01e0f.sock', 'ROS_PYTHON_VERSION': '3', 'VSCODE_GIT_ASKPASS_MAIN': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/extensions/git/dist/askpass-main.js', 'VSCODE_GIT_ASKPASS_NODE': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/node', 'VSCODE_PYTHON_AUTOACTIVATE_GUARD': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'WSL_DISTRO_NAME': 'Ubuntu', 'WAYLAND_DISPLAY': 'wayland-0', 'COLCON_PREFIX_PATH': '/home/lap/delivery_robot_ws/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lap', 'NAME': 'LAPTOP-E30TSBVM', 'WSL_INTEROP': '/run/WSL/830_interop', 'PULSE_SERVER': 'unix:/mnt/wslg/PulseServer', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm-256color', 'PATH': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/bin/remote-cli:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Program Files/Eclipse Adoptium/jdk-17.0.13.11-hotspot/bin:/mnt/c/Windows/system32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0/:/mnt/c/Windows/System32/OpenSSH/:/mnt/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA NvDLISR:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/:/mnt/c/WINDOWS/System32/OpenSSH/:/mnt/c/Program Files (x86)/Microsoft SQL Server/160/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/160/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/Client SDK/ODBC/170/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/160/DTS/Binn/:/mnt/c/Program Files (x86)/Microsoft SQL Server/160/DTS/Binn/:/mnt/c/Program Files (x86)/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/150/DTS/Binn/:/mnt/c/Program Files/nodejs/:/mnt/c/xampp:/mnt/c/ProgramData/ComposerSetup/bin:/mnt/c/Program Files/Git/cmd:/mnt/c/Program Files/Docker/Docker/resources/bin:/mnt/d/Flutter/flutter/bin:/mnt/c/Program Files/WSL/:/mnt/c/Users/ASUS/AppData/Local/Programs/Python/Launcher/:/mnt/c/Users/ASUS/scoop/shims:/mnt/c/Users/ASUS/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/ASUS/AppData/Local/Programs/Microsoft VS Code/bin:/mnt/c/Users/ASUS/AppData/Roaming/npm:/mnt/c/Users/ASUS/AppData/Roaming/Composer/vendor/bin:/mnt/c/Users/ASUS/AppData/Local/Pub/Cache/bin:/mnt/d/Flutter/flutter/bin:/mnt/d/Download/antigravity/Antigravity/bin:/mnt/c/msys64/ucrt64/bin:/mnt/d/New folder (5)/ucrt64/bin:/mnt/c/Users/ASUS/AppData/Local/Programs/Microsoft VS Code/bin/copilot-shim:/snap/bin:/home/lap/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/bin/copilot-shim', 'XDG_RUNTIME_DIR': '/run/user/1000', 'DISPLAY': ':0', 'LANG': 'C.UTF-8', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'VSCODE_GIT_IPC_HANDLE': '/run/user/1000/vscode-git-4fdaf3c3a8.sock', 'TERM_PROGRAM': 'vscode', 'AMENT_PREFIX_PATH': '/home/lap/delivery_robot_ws/install/delivery_robot:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'VSCODE_GIT_ASKPASS_EXTRA_ARGS': '', 'PWD': '/home/lap/delivery_robot_ws/build/delivery_robot', 'COPILOT_DEBUG_NONCE': '596723fe02b5a08a0204b54d3c3fb062', 'XDG_DATA_DIRS': '/usr/local/share:/usr/share:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/lap/delivery_robot_ws/build/delivery_robot/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages:/home/lap/delivery_robot_ws/build/delivery_robot:/home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages:/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'WSL2_GUI_APPS_ENABLED': '1', 'HOSTTYPE': 'x86_64', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor', 'WSLENV': 'VSCODE_WSL_EXT_LOCATION/up'}), 'shell': False}
+[1.414943] (-) TimerEvent: {}
+[1.515240] (-) TimerEvent: {}
+[1.616607] (-) TimerEvent: {}
+[1.702138] (delivery_robot) StdoutLine: {'line': b'running develop\n'}
+[1.716961] (-) TimerEvent: {}
+[1.725607] (DeliveryDualView) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info - done\n'}
+[1.733980] (DeliveryDualView) StdoutLine: {'line': b'-- Check for working CXX compiler: /usr/bin/c++ - skipped\n'}
+[1.737358] (DeliveryDualView) StdoutLine: {'line': b'-- Detecting CXX compile features\n'}
+[1.738299] (DeliveryDualView) StdoutLine: {'line': b'-- Detecting CXX compile features - done\n'}
+[1.747675] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-gui8 -- found version 8.4.0\n'}
+[1.774281] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-gui8\n'}
+[1.818021] (-) TimerEvent: {}
+[1.859831] (delivery_robot) StdoutLine: {'line': b'running egg_info\n'}
+[1.873479] (delivery_robot) StdoutLine: {'line': b'writing delivery_robot.egg-info/PKG-INFO\n'}
+[1.874818] (delivery_robot) StdoutLine: {'line': b'writing dependency_links to delivery_robot.egg-info/dependency_links.txt\n'}
+[1.875329] (delivery_robot) StdoutLine: {'line': b'writing entry points to delivery_robot.egg-info/entry_points.txt\n'}
+[1.875578] (delivery_robot) StdoutLine: {'line': b'writing requirements to delivery_robot.egg-info/requires.txt\n'}
+[1.875822] (delivery_robot) StdoutLine: {'line': b'writing top-level names to delivery_robot.egg-info/top_level.txt\n'}
+[1.907670] (delivery_robot) StdoutLine: {'line': b"reading manifest file 'delivery_robot.egg-info/SOURCES.txt'\n"}
+[1.909078] (delivery_robot) StdoutLine: {'line': b"writing manifest file 'delivery_robot.egg-info/SOURCES.txt'\n"}
+[1.918381] (-) TimerEvent: {}
+[1.924651] (delivery_robot) StdoutLine: {'line': b'running build_ext\n'}
+[1.926462] (delivery_robot) StdoutLine: {'line': b'Creating /home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages/delivery-robot.egg-link (link to .)\n'}
+[1.927405] (delivery_robot) StdoutLine: {'line': b'Installing a_star_node script to /home/lap/delivery_robot_ws/install/delivery_robot/lib/delivery_robot\n'}
+[1.927748] (delivery_robot) StdoutLine: {'line': b'Installing auto_controller script to /home/lap/delivery_robot_ws/install/delivery_robot/lib/delivery_robot\n'}
+[1.927908] (delivery_robot) StdoutLine: {'line': b'Installing dwa_node script to /home/lap/delivery_robot_ws/install/delivery_robot/lib/delivery_robot\n'}
+[1.928165] (delivery_robot) StdoutLine: {'line': b'\n'}
+[1.928395] (delivery_robot) StdoutLine: {'line': b'Installed /home/lap/delivery_robot_ws/build/delivery_robot\n'}
+[1.928513] (delivery_robot) StdoutLine: {'line': b'running symlink_data\n'}
+[1.968443] (delivery_robot) CommandEnded: {'returncode': 0}
+[1.989702] (delivery_robot) JobEnded: {'identifier': 'delivery_robot', 'rc': 0}
+[2.019529] (-) TimerEvent: {}
+[2.120750] (-) TimerEvent: {}
+[2.222044] (-) TimerEvent: {}
+[2.322634] (-) TimerEvent: {}
+[2.423421] (-) TimerEvent: {}
+[2.524929] (-) TimerEvent: {}
+[2.626311] (-) TimerEvent: {}
+[2.726971] (-) TimerEvent: {}
+[2.828294] (-) TimerEvent: {}
+[2.929247] (-) TimerEvent: {}
+[3.029747] (-) TimerEvent: {}
+[3.130455] (-) TimerEvent: {}
+[3.230959] (-) TimerEvent: {}
+[3.332874] (-) TimerEvent: {}
+[3.433343] (-) TimerEvent: {}
+[3.533844] (-) TimerEvent: {}
+[3.634413] (-) TimerEvent: {}
+[3.737543] (-) TimerEvent: {}
+[3.841180] (-) TimerEvent: {}
+[3.947482] (-) TimerEvent: {}
+[4.047953] (-) TimerEvent: {}
+[4.148587] (-) TimerEvent: {}
+[4.251608] (-) TimerEvent: {}
+[4.352054] (-) TimerEvent: {}
+[4.452471] (-) TimerEvent: {}
+[4.552966] (-) TimerEvent: {}
+[4.658515] (-) TimerEvent: {}
+[4.764946] (-) TimerEvent: {}
+[4.865697] (-) TimerEvent: {}
+[4.972266] (-) TimerEvent: {}
+[5.077543] (-) TimerEvent: {}
+[5.182386] (-) TimerEvent: {}
+[5.287268] (-) TimerEvent: {}
+[5.332852] (DeliveryDualView) StdoutLine: {'line': b'-- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so (found version "3.21.12") \n'}
+[5.345397] (DeliveryDualView) StdoutLine: {'line': b"-- Checking for module 'tinyxml2'\n"}
+[5.368539] (DeliveryDualView) StdoutLine: {'line': b'--   Found tinyxml2, version 10.0.0\n'}
+[5.388668] (-) TimerEvent: {}
+[5.412244] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[5.412541] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-utils2\n'}
+[5.417803] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7 -- found version 7.7.0\n'}
+[5.418165] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-math7\n'}
+[5.418517] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[5.425324] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5 -- found version 5.9.0\n'}
+[5.425653] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-common5\n'}
+[5.425963] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[5.492703] (-) TimerEvent: {}
+[5.509295] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for dlfcn.h - found\n'}
+[5.588749] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for libdl - found\n'}
+[5.590204] (DeliveryDualView) StdoutLine: {'line': b'-- Found DL: TRUE  \n'}
+[5.592958] (-) TimerEvent: {}
+[5.598922] (DeliveryDualView) StdoutLine: {'line': b"-- Checking for module 'uuid'\n"}
+[5.617029] (DeliveryDualView) StdoutLine: {'line': b'--   Found uuid, version 2.39.3\n'}
+[5.656926] (DeliveryDualView) StdoutLine: {'line': b'-- Found UUID: TRUE  \n'}
+[5.659943] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-common5> component [profiler]\n'}
+[5.662857] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5-profiler -- found version 5.9.0\n'}
+[5.663194] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-common5-profiler\n'}
+[5.668283] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-plugin2 -- found version 2.0.4\n'}
+[5.668615] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-plugin2\n'}
+[5.669495] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[5.670095] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-utils2\n'}
+[5.670287] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-utils2> component [cli]\n'}
+[5.673877] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2-cli -- found version 2.2.1\n'}
+[5.674274] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-utils2-cli\n'}
+[5.677182] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-plugin2> component [loader]\n'}
+[5.679931] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-plugin2-loader -- found version 2.0.4\n'}
+[5.680321] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-plugin2-loader\n'}
+[5.681338] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-plugin2> component [register]\n'}
+[5.684589] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-plugin2-register -- found version 2.0.4\n'}
+[5.684939] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-plugin2-register\n'}
+[5.688255] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-transport13 -- found version 13.6.0\n'}
+[5.688528] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-transport13\n'}
+[5.693275] (-) TimerEvent: {}
+[5.795268] (-) TimerEvent: {}
+[5.895689] (-) TimerEvent: {}
+[5.996143] (-) TimerEvent: {}
+[6.096613] (-) TimerEvent: {}
+[6.197095] (-) TimerEvent: {}
+[6.297791] (-) TimerEvent: {}
+[6.398179] (-) TimerEvent: {}
+[6.501190] (-) TimerEvent: {}
+[6.604524] (-) TimerEvent: {}
+[6.709324] (-) TimerEvent: {}
+[6.809830] (-) TimerEvent: {}
+[6.910296] (-) TimerEvent: {}
+[7.012371] (-) TimerEvent: {}
+[7.113623] (-) TimerEvent: {}
+[7.215457] (-) TimerEvent: {}
+[7.317413] (-) TimerEvent: {}
+[7.419481] (-) TimerEvent: {}
+[7.521591] (-) TimerEvent: {}
+[7.623448] (-) TimerEvent: {}
+[7.725418] (-) TimerEvent: {}
+[7.827485] (-) TimerEvent: {}
+[7.928678] (-) TimerEvent: {}
+[8.033536] (-) TimerEvent: {}
+[8.135952] (-) TimerEvent: {}
+[8.240779] (-) TimerEvent: {}
+[8.345648] (-) TimerEvent: {}
+[8.450567] (-) TimerEvent: {}
+[8.555575] (-) TimerEvent: {}
+[8.660659] (-) TimerEvent: {}
+[8.765736] (-) TimerEvent: {}
+[8.870689] (-) TimerEvent: {}
+[8.971065] (-) TimerEvent: {}
+[9.075774] (-) TimerEvent: {}
+[9.180626] (-) TimerEvent: {}
+[9.285834] (-) TimerEvent: {}
+[9.390927] (-) TimerEvent: {}
+[9.491792] (-) TimerEvent: {}
+[9.592287] (-) TimerEvent: {}
+[9.695324] (-) TimerEvent: {}
+[9.795910] (-) TimerEvent: {}
+[9.897912] (-) TimerEvent: {}
+[10.000137] (-) TimerEvent: {}
+[10.032417] (DeliveryDualView) StdoutLine: {'line': b'-- Config-file not installed for ZeroMQ -- checking for pkg-config\n'}
+[10.038068] (DeliveryDualView) StdoutLine: {'line': b"-- Checking for module 'libzmq >= 4'\n"}
+[10.056984] (DeliveryDualView) StdoutLine: {'line': b'--   Found libzmq, version 4.3.5\n'}
+[10.101696] (-) TimerEvent: {}
+[10.110406] (DeliveryDualView) StdoutLine: {'line': b'-- Found ZeroMQ: TRUE (Required is at least version "4") \n'}
+[10.200211] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[10.202944] (-) TimerEvent: {}
+[10.203748] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-msgs10 -- found version 10.4.0\n'}
+[10.204081] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-msgs10\n'}
+[10.303092] (-) TimerEvent: {}
+[10.403557] (-) TimerEvent: {}
+[10.504076] (-) TimerEvent: {}
+[10.604574] (-) TimerEvent: {}
+[10.705197] (-) TimerEvent: {}
+[10.805851] (-) TimerEvent: {}
+[10.906462] (-) TimerEvent: {}
+[11.006983] (-) TimerEvent: {}
+[11.107341] (-) TimerEvent: {}
+[11.208034] (-) TimerEvent: {}
+[11.314617] (-) TimerEvent: {}
+[11.420955] (-) TimerEvent: {}
+[11.521447] (-) TimerEvent: {}
+[11.621992] (-) TimerEvent: {}
+[11.722615] (-) TimerEvent: {}
+[11.823120] (-) TimerEvent: {}
+[11.923579] (-) TimerEvent: {}
+[12.024029] (-) TimerEvent: {}
+[12.127561] (-) TimerEvent: {}
+[12.228855] (-) TimerEvent: {}
+[12.329365] (-) TimerEvent: {}
+[12.430036] (-) TimerEvent: {}
+[12.471971] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[12.472337] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7 -- found version 7.7.0\n'}
+[12.530368] (-) TimerEvent: {}
+[12.631106] (-) TimerEvent: {}
+[12.650384] (DeliveryDualView) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter \n'}
+[12.662907] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-rendering8 -- found version 8.2.3\n'}
+[12.663201] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-rendering8\n'}
+[12.663648] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7 -- found version 7.7.0\n'}
+[12.664006] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-math7\n'}
+[12.664218] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[12.664504] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-math7> component [eigen3]\n'}
+[12.667524] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7-eigen3 -- found version 7.7.0\n'}
+[12.667832] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-math7-eigen3\n'}
+[12.681499] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5 -- found version 5.9.0\n'}
+[12.681808] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-common5\n'}
+[12.682118] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[12.682423] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for dlfcn.h - found\n'}
+[12.682553] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for libdl - found\n'}
+[12.691778] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-common5> component [graphics]\n'}
+[12.695796] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5-graphics -- found version 5.9.0\n'}
+[12.696041] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-common5-graphics\n'}
+[12.696260] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7 -- found version 7.7.0\n'}
+[12.706846] (DeliveryDualView) StdoutLine: {'line': b'-- Found GzAssimp: TRUE (found version "5.3.0") \n'}
+[12.708569] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-common5> component [events]\n'}
+[12.711950] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5-events -- found version 5.9.0\n'}
+[12.712253] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-common5-events\n'}
+[12.712801] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7 -- found version 7.7.0\n'}
+[12.714598] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-common5> component [geospatial]\n'}
+[12.717960] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5-geospatial -- found version 5.9.0\n'}
+[12.718256] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-common5-geospatial\n'}
+[12.718629] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-math7 -- found version 7.7.0\n'}
+[12.719199] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-common5 -- found version 5.9.0\n'}
+[12.721217] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-plugin2 -- found version 2.0.4\n'}
+[12.721571] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for dependencies of gz-plugin2\n'}
+[12.721805] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[12.722016] (DeliveryDualView) StdoutLine: {'line': b'-- Searching for <gz-plugin2> component [all]\n'}
+[12.725149] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for all libraries of gz-plugin2 -- found version 2.0.4\n'}
+[12.725832] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-plugin2 -- found version 2.0.4\n'}
+[12.727361] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-utils2 -- found version 2.2.1\n'}
+[12.731228] (-) TimerEvent: {}
+[12.833374] (-) TimerEvent: {}
+[12.935438] (-) TimerEvent: {}
+[13.036155] (-) TimerEvent: {}
+[13.136592] (-) TimerEvent: {}
+[13.238602] (-) TimerEvent: {}
+[13.341084] (-) TimerEvent: {}
+[13.441620] (-) TimerEvent: {}
+[13.543976] (-) TimerEvent: {}
+[13.644369] (-) TimerEvent: {}
+[13.744811] (-) TimerEvent: {}
+[13.848345] (-) TimerEvent: {}
+[13.948805] (-) TimerEvent: {}
+[13.952280] (DeliveryDualView) StdoutLine: {'line': b'-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so  found components: OpenGL \n'}
+[13.958162] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-msgs10 -- found version 10.4.0\n'}
+[14.049080] (-) TimerEvent: {}
+[14.149562] (-) TimerEvent: {}
+[14.177488] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-transport13 -- found version 13.6.0\n'}
+[14.177955] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-msgs10 -- found version 10.4.0\n'}
+[14.178207] (DeliveryDualView) StdoutLine: {'line': b'-- Looking for gz-plugin2 -- found version 2.0.4\n'}
+[14.187351] (DeliveryDualView) StdoutLine: {'line': b'-- Found Threads: TRUE  \n'}
+[14.187723] (DeliveryDualView) StdoutLine: {'line': b'-- Configuring done (14.1s)\n'}
+[14.221609] (DeliveryDualView) StdoutLine: {'line': b'-- Generating done (0.0s)\n'}
+[14.225914] (DeliveryDualView) StdoutLine: {'line': b'-- Build files have been written to: /home/lap/delivery_robot_ws/build/DeliveryDualView\n'}
+[14.237395] (DeliveryDualView) CommandEnded: {'returncode': 0}
+[14.239512] (DeliveryDualView) JobProgress: {'identifier': 'DeliveryDualView', 'progress': 'build'}
+[14.239553] (DeliveryDualView) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lap/delivery_robot_ws/build/DeliveryDualView', '--', '-j16', '-l16'], 'cwd': '/home/lap/delivery_robot_ws/build/DeliveryDualView', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'USER': 'lap', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'GIT_ASKPASS': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/extensions/git/dist/askpass.sh', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lap', 'OLDPWD': '/home/lap/delivery_robot_ws', 'TERM_PROGRAM_VERSION': '1.151.1', 'VSCODE_IPC_HOOK_CLI': '/run/user/1000/vscode-ipc-15815f26-1f11-42e2-98dd-9fc48cb01e0f.sock', 'ROS_PYTHON_VERSION': '3', 'VSCODE_GIT_ASKPASS_MAIN': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/extensions/git/dist/askpass-main.js', 'VSCODE_GIT_ASKPASS_NODE': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/node', 'VSCODE_PYTHON_AUTOACTIVATE_GUARD': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'WSL_DISTRO_NAME': 'Ubuntu', 'WAYLAND_DISPLAY': 'wayland-0', 'COLCON_PREFIX_PATH': '/home/lap/delivery_robot_ws/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lap', 'NAME': 'LAPTOP-E30TSBVM', 'WSL_INTEROP': '/run/WSL/830_interop', 'PULSE_SERVER': 'unix:/mnt/wslg/PulseServer', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm-256color', 'PATH': '/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/bin/remote-cli:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Program Files/Eclipse Adoptium/jdk-17.0.13.11-hotspot/bin:/mnt/c/Windows/system32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0/:/mnt/c/Windows/System32/OpenSSH/:/mnt/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA NvDLISR:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/:/mnt/c/WINDOWS/System32/OpenSSH/:/mnt/c/Program Files (x86)/Microsoft SQL Server/160/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/160/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/Client SDK/ODBC/170/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/160/DTS/Binn/:/mnt/c/Program Files (x86)/Microsoft SQL Server/160/DTS/Binn/:/mnt/c/Program Files (x86)/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/150/DTS/Binn/:/mnt/c/Program Files/nodejs/:/mnt/c/xampp:/mnt/c/ProgramData/ComposerSetup/bin:/mnt/c/Program Files/Git/cmd:/mnt/c/Program Files/Docker/Docker/resources/bin:/mnt/d/Flutter/flutter/bin:/mnt/c/Program Files/WSL/:/mnt/c/Users/ASUS/AppData/Local/Programs/Python/Launcher/:/mnt/c/Users/ASUS/scoop/shims:/mnt/c/Users/ASUS/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/ASUS/AppData/Local/Programs/Microsoft VS Code/bin:/mnt/c/Users/ASUS/AppData/Roaming/npm:/mnt/c/Users/ASUS/AppData/Roaming/Composer/vendor/bin:/mnt/c/Users/ASUS/AppData/Local/Pub/Cache/bin:/mnt/d/Flutter/flutter/bin:/mnt/d/Download/antigravity/Antigravity/bin:/mnt/c/msys64/ucrt64/bin:/mnt/d/New folder (5)/ucrt64/bin:/mnt/c/Users/ASUS/AppData/Local/Programs/Microsoft VS Code/bin/copilot-shim:/snap/bin:/home/lap/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/home/lap/.vscode-server/bin/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/bin/copilot-shim', 'XDG_RUNTIME_DIR': '/run/user/1000', 'DISPLAY': ':0', 'LANG': 'C.UTF-8', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'VSCODE_GIT_IPC_HANDLE': '/run/user/1000/vscode-git-4fdaf3c3a8.sock', 'TERM_PROGRAM': 'vscode', 'AMENT_PREFIX_PATH': '/home/lap/delivery_robot_ws/install/delivery_robot:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'VSCODE_GIT_ASKPASS_EXTRA_ARGS': '', 'PWD': '/home/lap/delivery_robot_ws/build/DeliveryDualView', 'COPILOT_DEBUG_NONCE': '596723fe02b5a08a0204b54d3c3fb062', 'XDG_DATA_DIRS': '/usr/local/share:/usr/share:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/lap/delivery_robot_ws/build/delivery_robot:/home/lap/delivery_robot_ws/install/delivery_robot/lib/python3.12/site-packages:/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'WSL2_GUI_APPS_ENABLED': '1', 'HOSTTYPE': 'x86_64', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor', 'WSLENV': 'VSCODE_WSL_EXT_LOCATION/up'}), 'shell': False}
+[14.250123] (-) TimerEvent: {}
+[14.288399] (DeliveryDualView) StdoutLine: {'line': b'[  0%] Built target DeliveryDualView_autogen_timestamp_deps\n'}
+[14.307625] (DeliveryDualView) StdoutLine: {'line': b'[ 14%] \x1b[34m\x1b[1mAutomatic MOC for target DeliveryDualView\x1b[0m\n'}
+[14.350478] (-) TimerEvent: {}
+[14.455476] (-) TimerEvent: {}
+[14.555933] (-) TimerEvent: {}
+[14.656877] (-) TimerEvent: {}
+[14.763506] (-) TimerEvent: {}
+[14.868748] (-) TimerEvent: {}
+[14.975172] (-) TimerEvent: {}
+[15.075549] (-) TimerEvent: {}
+[15.075956] (DeliveryDualView) StdoutLine: {'line': b'[ 14%] Built target DeliveryDualView_autogen\n'}
+[15.078013] (DeliveryDualView) StderrLine: {'line': b"gmake[2]: *** No rule to make target '/home/lap/delivery_robot_ws/native_camera/DeliveryDualView.qml', needed by 'DeliveryDualView_autogen/EWIEGA46WW/qrc_DeliveryDualView.cpp'.  Stop.\n"}
+[15.078530] (DeliveryDualView) StderrLine: {'line': b'gmake[1]: *** [CMakeFiles/Makefile2:85: CMakeFiles/DeliveryDualView.dir/all] Error 2\n'}
+[15.078680] (DeliveryDualView) StderrLine: {'line': b'gmake: *** [Makefile:136: all] Error 2\n'}
+[15.080097] (DeliveryDualView) CommandEnded: {'returncode': 2}
+[15.080403] (DeliveryDualView) JobEnded: {'identifier': 'DeliveryDualView', 'rc': 2}
+[15.091114] (-) EventReactorShutdown: {}

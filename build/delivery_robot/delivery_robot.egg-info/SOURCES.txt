@@ -4,6 +4,7 @@ setup.py
 delivery_robot/__init__.py
 delivery_robot/a_star.py
 delivery_robot/a_star_node.py
+delivery_robot/camera_control.py
 delivery_robot/campus.py
 delivery_robot/dwa.py
 delivery_robot/dwa_node.py

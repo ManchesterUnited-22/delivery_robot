@@ -1,0 +1,9 @@
+<RCC>
+
+    <qresource prefix="/DeliveryDualView">
+
+        <file>DeliveryDualView.qml</file>
+
+    </qresource>
+
+</RCC>

@@ -1,9 +1,10 @@
+"""A* path follower, static-obstacle bypass and Ackermann DWA controller."""
+
 import json
 import math
 import numpy as np
 
 import rclpy
-
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 
@@ -13,15 +14,8 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 
 from .campus import (
-    START,
-    WHEEL_BASE,
-    LIDAR_OFFSET,
-    ROBOT_RADIUS,
-    CLOSURE_FRONT,
-    ROADS,
-    on_road,
-    dist,
-    with_curves
+    START, WHEEL_BASE, LIDAR_OFFSET, ROBOT_RADIUS, CLOSURE_FRONT,
+    ROADS, NODES, DOCK_YAW, on_road, dist, with_curves,
 )
 
 from .a_star_node import PATH_QOS
@@ -32,17 +26,14 @@ from .a_star_node import PATH_QOS
 # =========================================================
 
 MAX_SPEED = 1.2
+MAX_STEER = .5
 
-MAX_STEER = 0.5
-
-DT = 0.1
-
-ACCEL = 0.8
+DT = .1
+ACCEL = .8
 
 STOP_DISTANCE = 1.35
-
 LOOKAHEAD = 1.5
-
+DOCK_TOL = .23
 
 DETOUR_LABELS = {
     "CART": "Xe day bao tri",
@@ -57,41 +48,24 @@ DETOUR_LABELS = {
 # =========================================================
 
 def wrap(a):
-
-    return math.atan2(
-        math.sin(a),
-        math.cos(a)
-    )
+    return math.atan2(math.sin(a), math.cos(a))
 
 
 def projection(p, a, b):
 
-    dx = b[0] - a[0]
-    dy = b[1] - a[1]
+    dx, dy = b[0]-a[0], b[1]-a[1]
 
-    d2 = dx*dx + dy*dy
+    d2 = dx*dx+dy*dy
 
-    if d2 < 1e-9:
-
-        t = 0.0
-
-    else:
-
-        t = max(
-            0.0,
-            min(
-                1.0,
-                (
-                    (p[0]-a[0])*dx
-                    + (p[1]-a[1])*dy
-                ) / d2
-            )
+    t = 0.0 if d2 < 1e-9 else max(
+        0.0,
+        min(
+            1.0,
+            ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/d2
         )
-
-    return (
-        a[0] + t*dx,
-        a[1] + t*dy
     )
+
+    return a[0]+t*dx, a[1]+t*dy
 
 
 def nearest(p, path):
@@ -102,26 +76,23 @@ def nearest(p, path):
         path[0]
     )
 
-    for i, (a, b) in enumerate(
-        zip(path, path[1:])
-    ):
+    for i, (a, b) in enumerate(zip(path, path[1:])):
 
         q = projection(p, a, b)
 
         d = dist(p, q)
 
         if d < best[0]:
-
             best = (d, i, q)
 
     return best
 
 
-def target_point(p, path):
+def target_point(p, path, lookahead=LOOKAHEAD):
 
     _, i, a = nearest(p, path)
 
-    remaining = LOOKAHEAD
+    remaining = lookahead
 
     for b in path[i+1:]:
 
@@ -129,28 +100,27 @@ def target_point(p, path):
 
         if length >= remaining and length > 1e-9:
 
-            t = remaining / length
+            t = remaining/length
 
             return (
-                a[0] + t*(b[0]-a[0]),
-                a[1] + t*(b[1]-a[1])
+                a[0]+t*(b[0]-a[0]),
+                a[1]+t*(b[1]-a[1])
             )
 
         remaining -= length
-
         a = b
 
     return path[-1]
 
 
 # =========================================================
-# VECTORIZED PATH CLEARANCE
+# PATH CLEARANCE
 # =========================================================
 
 def path_clear(
     path,
     obstacles,
-    margin=ROBOT_RADIUS + .06
+    margin=ROBOT_RADIUS+.06
 ):
 
     if not obstacles:
@@ -159,29 +129,19 @@ def path_clear(
     if len(path) < 2:
         return False
 
-    pts = np.asarray(
-        path,
-        dtype=np.float64
-    )
+    pts = np.asarray(path, dtype=np.float64)
 
     obs = np.asarray(
         obstacles,
         dtype=np.float64
-    ).reshape(-1, 2)
+    ).reshape(-1,2)
 
     a = pts[:-1]
+    d = pts[1:]-a
 
-    d = pts[1:] - a
+    d2 = np.sum(d*d, axis=1)
 
-    d2 = np.sum(
-        d*d,
-        axis=1
-    )
-
-    rel = (
-        obs[:, None, :]
-        - a[None, :, :]
-    )
+    rel = obs[:,None,:]-a[None,:,:]
 
     denom = np.where(
         d2 < 1e-9,
@@ -190,263 +150,595 @@ def path_clear(
     )
 
     t = np.clip(
-        np.sum(rel*d, axis=2) / denom,
+        np.sum(rel*d, axis=2)/denom,
         0.0,
         1.0
     )
 
     t[:, d2 < 1e-9] = 0.0
 
-    delta = (
-        rel
-        - t[:, :, None]*d
-    )
+    delta = rel-t[:,:,None]*d
 
     return bool(
         np.all(
-            np.sum(delta*delta, axis=2)
-            >= margin*margin
+            np.sum(delta*delta,axis=2)>=margin*margin
         )
     )
 
 
 # =========================================================
-# MODIFY GLOBAL PATH
+# OBSTACLE ZONES AND CLEARANCE
 # =========================================================
 
-def splice_path(
-    path,
-    left,
-    right,
-    via,
-    obstacles,
-    cut=.65
-):
+# Each zone describes road and obstacle geometry.
+# It does not prescribe a fixed bypass lane.
 
-    if left is None or right is None:
-        return None
+ZONES = {
+    "CART": (
+        "east", -8.8, 1.20, .80,
+        (-14.0, -3.30),
+        (-2.6, 2.6),
+        0.0
+    ),
 
-    if left >= right:
-        return None
+    "WASTE": (
+        "east", 3.0, .90, .76,
+        (.50, 7.50),
+        (-4.2, 2.6),
+        0.0
+    ),
 
-    middle = with_curves(
+    "DRAIN": (
+        "east", 14.10, 1.20, .76,
+        (9.95, 18.0),
+        (8.3, 12.7),
+        10.5
+    ),
+
+    "SERVICE": (
+        "south", -5.10, 1.20, .76,
+        (-9.40, -1.0),
+        (16.8, 21.2),
+        19.0
+    ),
+}
+
+# Planned clearance from robot body to obstacle
+PASS_GAP = .15
+
+# Minimum clearance in the DWA prediction
+HARD_GAP = .08
+
+# Reserve for path following error
+TRACK_BUFFER = .09
+
+# Reserve from the road edge
+ROAD_BUFFER = .035
+
+PASS_CLEARANCE = (
+    ROBOT_RADIUS
+    + PASS_GAP
+    + TRACK_BUFFER
+)
+
+FOOTPRINT = (
+    ROBOT_RADIUS + ROAD_BUFFER
+)*np.array([
+    (0., 0.),
+    (1., 0.),
+    (-1., 0.),
+    (0., 1.),
+    (0., -1.),
+    (.707, .707),
+    (-.707, .707),
+    (.707, -.707),
+    (-.707, -.707),
+])
+
+
+# =========================================================
+# LOCAL ROAD COORDINATES
+# =========================================================
+
+def to_sl(point, direction):
+
+    x, y = point[:2]
+
+    if direction == "east":
+        return x, y
+
+    return -y, x
+
+
+def to_xy(s, l, direction):
+
+    if direction == "east":
+        return s, l
+
+    return l, -s
+
+
+def smooth01(t):
+
+    t = max(0., min(1., t))
+
+    return t*t*t*(10.+t*(-15.+6.*t))
+
+
+# =========================================================
+# ROAD BOUNDARY CHECK
+# =========================================================
+
+def road_envelope_clear(path):
+
+    p = np.asarray(
+        path,
+        dtype=np.float64
+    )
+
+    xy = p[:,None,:]+FOOTPRINT[None,:,:]
+
+    fx = xy[:,:,0]
+    fy = xy[:,:,1]
+
+    allowed = np.zeros(
+        fx.shape,
+        dtype=bool
+    )
+
+    for a,b,c,d in ROADS:
+
+        allowed |= (
+            (fx >= a)
+            & (fx <= b)
+            & (fy >= c)
+            & (fy <= d)
+        )
+
+    return bool(np.all(allowed))
+
+
+# =========================================================
+# ESTIMATE OBSTACLE ENVELOPE
+# =========================================================
+
+def obstacle_bounds(key, points, pose):
+
+    direction,sc,length,width,*_ = ZONES[key]
+
+    sl = np.asarray(
         [
-            path[left],
-            *via,
-            path[right]
+            to_sl(p,direction)
+            for p in points
         ],
-        cut=cut
+        dtype=np.float64
     )
 
-    if (
-        all(on_road(*p) for p in middle)
-        and path_clear(middle, obstacles)
-    ):
-
-        return (
-            path[:left]
-            + middle
-            + path[right+1:]
-        )
-
-    return None
-
-
-# =========================================================
-# DETOUR AREA 1
-# MAINTENANCE CART
-# =========================================================
-
-def first_detour_path(path, obstacles):
-
-    # Right side first, then left side.
-
-    for lane_y in (-1.65, 1.30):
-
-        candidate = splice_path(
-
-            path,
-
-            0,
-
-            len(path)-1,
-
-            [
-                (-11.0, lane_y),
-                (-6.25, lane_y),
-                (-3.0, -1.0)
-            ],
-
-            obstacles,
-
-            cut=.8
-
-        )
-
-        if candidate is not None:
-
-            return candidate
-
-    return None
-
-
-# =========================================================
-# DETOUR AREA 2
-# WASTE COLLECTION
-# =========================================================
-
-def approach_detour_path(path, obstacles):
-
-    right = next(
-        (
-            i for i, p in enumerate(path)
-
-            if abs(p[0]-7) < .08
-
-            and p[1] >= 3.1
-        ),
-        None
+    s0 = min(
+        float(sl[:,0].min()),
+        sc-length/2
     )
 
-    alternatives = [
+    s1 = max(
+        float(sl[:,0].max()),
+        sc+length/2
+    )
 
-        # Right corridor
+    l0 = float(sl[:,1].min())
+    l1 = float(sl[:,1].max())
 
-        [
-            (1.25, -1.65),
-            (4.1, -1.65),
-            (5.5, -1.4),
-            (6.65, -.2)
-        ],
+    missing = max(
+        0.,
+        width-(l1-l0)
+    )
 
-        # Left corridor
+    # Estimate hidden sides from the known dimensions
+    # of static obstacles in the simulation.
+    _, vehicle_l = to_sl(pose,direction)
 
-        [
-            (2.0, .85),
-            (4.65, .85),
-            (6.2, 1.45)
-        ]
+    if l1-l0 < .35*width and vehicle_l < l0:
 
+        l0 -= .15*missing
+        l1 += .85*missing
+
+    elif l1-l0 < .35*width and vehicle_l > l1:
+
+        l0 -= .85*missing
+        l1 += .15*missing
+
+    else:
+
+        l0 -= missing/2
+        l1 += missing/2
+
+    return (
+        s0-.025,
+        s1+.025,
+        l0-.035,
+        l1+.035
+    )
+
+
+def envelope_points(bounds, direction):
+
+    s0,s1,l0,l1 = bounds
+
+    ss = np.linspace(
+        s0,
+        s1,
+        max(2,math.ceil((s1-s0)/.12)+1)
+    )
+
+    ll = np.linspace(
+        l0,
+        l1,
+        max(2,math.ceil((l1-l0)/.12)+1)
+    )
+
+    return [
+        to_xy(s,l,direction)
+        for s in ss
+        for l in (l0,l1)
+    ] + [
+        to_xy(s,l,direction)
+        for l in ll
+        for s in (s0,s1)
     ]
 
-    for via in alternatives:
 
-        candidate = splice_path(
-            path,
-            0,
-            right,
-            via,
-            obstacles,
-            cut=.85
+# =========================================================
+# LOCATE AFFECTED SEGMENT
+# =========================================================
+
+def zone_segment(path, key):
+
+    direction,sc,_,_,span,lrange,_ = ZONES[key]
+
+    sl = np.asarray([
+        to_sl(p,direction)
+        for p in path
+    ])
+
+    s = sl[:,0]
+    l = sl[:,1]
+
+    matches = np.flatnonzero(
+        (s >= span[0]-.01)
+        & (s <= span[1]+.01)
+        & (l >= lrange[0]-.06)
+        & (l <= lrange[1]+.06)
+    )
+
+    if not len(matches):
+        return None
+
+    m = int(
+        matches[
+            np.argmin(
+                np.abs(s[matches]-sc)
+            )
+        ]
+    )
+
+    lo = hi = m
+
+    indices = set(matches.tolist())
+
+    while lo-1 in indices and s[lo-1] <= s[lo]+.02:
+
+        lo -= 1
+
+    while hi+1 in indices and s[hi+1] >= s[hi]-.02:
+
+        hi += 1
+
+    return (
+        (lo,hi,sl)
+        if hi-lo >= 3
+        else None
+    )
+
+
+# =========================================================
+# ADAPTIVE OBSTACLE BYPASS
+# =========================================================
+
+def adaptive_bypass(
+    path,
+    key,
+    pose,
+    obstacles,
+    points
+):
+
+    direction,sc,_,_,span,lrange,divider = ZONES[key]
+
+    segment = zone_segment(path,key)
+
+    if segment is None:
+        return None
+
+    lo,hi,sl = segment
+
+    bounds = obstacle_bounds(
+        key,
+        points,
+        pose
+    )
+
+    s0,s1,l0,l1 = bounds
+
+    inflated = envelope_points(
+        bounds,
+        direction
+    )
+
+    check = list(obstacles)+inflated
+
+    vehicle_s,_ = to_sl(
+        pose,
+        direction
+    )
+
+    plateau0 = s0-PASS_CLEARANCE
+    plateau1 = s1+PASS_CLEARANCE
+
+    s = sl[lo:hi+1,0]
+    base = sl[lo:hi+1,1]
+
+    base_at = float(
+        np.interp(sc,s,base)
+    )
+
+    # Calculate the closest safe position on both sides.
+    sides = [
+        l0-PASS_CLEARANCE,
+        l1+PASS_CLEARANCE
+    ]
+
+    best = None
+
+    for side,nearest_l in enumerate(sides):
+
+        # Try the smallest displacement first.
+        for extra in (0.,.10,.22,.36):
+
+            lane = nearest_l + (
+                -extra if side == 0 else extra
+            )
+
+            # The entire vehicle must remain within the road.
+            if not (
+                lrange[0]+ROBOT_RADIUS+ROAD_BUFFER
+                <= lane
+                <= lrange[1]-ROBOT_RADIUS-ROAD_BUFFER
+            ):
+                continue
+
+            for lead in (3.4,4.2,2.7):
+
+                start = max(
+                    float(s[0]),
+                    plateau0-lead,
+                    vehicle_s-.15
+                )
+
+                end = min(
+                    float(s[-1]),
+                    plateau1+lead
+                )
+
+                if (
+                    start >= plateau0-.25
+                    or end <= plateau1+.25
+                ):
+                    continue
+
+                left_d = plateau0-start
+                right_d = end-plateau1
+
+                # Quintic transition:
+                # smooth deviation and smooth return.
+                weights = np.array([
+                    smooth01((q-start)/left_d)
+                    if q < plateau0
+                    else smooth01((end-q)/right_d)
+                    if q > plateau1
+                    else 1.
+                    for q in s
+                ])
+
+                new_l = base+(lane-base)*weights
+
+                middle = [
+                    to_xy(
+                        float(a),
+                        float(b),
+                        direction
+                    )
+                    for a,b in zip(s,new_l)
+                ]
+
+                if not road_envelope_clear(middle):
+                    continue
+
+                if not path_clear(
+                    middle,
+                    check,
+                    ROBOT_RADIUS+PASS_GAP
+                ):
+                    continue
+
+                # Penalize entering the opposite lane.
+                baseline_cross = max(
+                    0.,
+                    base_at+ROBOT_RADIUS-divider
+                )
+
+                crossing = max(
+                    0.,
+                    lane+ROBOT_RADIUS-divider
+                )-baseline_cross
+
+                offset = abs(lane-base_at)
+
+                integrated = float(
+                    np.mean(np.abs(new_l-base))
+                )
+
+                cost = (
+                    4.*max(0.,crossing)
+                    + offset
+                    + .5*integrated
+                    + .35*extra
+                )
+
+                if best is None or cost < best[0]:
+
+                    candidate = (
+                        path[:lo]
+                        + middle
+                        + path[hi+1:]
+                    )
+
+                    best = (cost,candidate)
+
+    if best is None:
+        return None
+
+    return best[1]
+
+
+# =========================================================
+# FILTER LIDAR POINTS BY OBSTACLE ZONE
+# =========================================================
+
+def observed_zone_points(key, obstacles):
+
+    direction,sc,length,width,span,lrange,divider = ZONES[key]
+
+    points = []
+
+    for p in obstacles:
+
+        s,l = to_sl(p,direction)
+
+        if (
+            abs(s-sc) <= length/2+.27
+            and lrange[0] <= l <= lrange[1]
+        ):
+
+            if key != "WASTE" or l >= -2.60:
+
+                points.append(p)
+
+    return points
+
+
+# =========================================================
+# LOG OBSTACLE AVOIDANCE
+# =========================================================
+
+def detour_summary(
+    key,
+    old_path,
+    new_path,
+    pose,
+    obstacles
+):
+
+    direction,sc,_,_,_,_,divider = ZONES[key]
+
+    before = zone_segment(old_path,key)
+
+    after = zone_segment(new_path,key)
+
+    if before is None or after is None:
+        return "duong vong thich nghi"
+
+    def lateral(segment):
+
+        i,j,sl = segment
+
+        return float(
+            np.interp(
+                sc,
+                sl[i:j+1,0],
+                sl[i:j+1,1]
+            )
         )
 
-        if candidate is not None:
+    ref = lateral(before)
 
-            return candidate
+    dest = lateral(after)
 
-    return None
-
-
-# =========================================================
-# DETOUR AREA 3
-# DRAIN MAINTENANCE
-# =========================================================
-
-def loop_detour_path(path, obstacles):
-
-    left = next(
-        (
-            i for i, p in enumerate(path)
-
-            if p[0] >= 9.1
-
-            and abs(p[1]-10.5) < .08
-        ),
-        None
+    pts = observed_zone_points(
+        key,
+        obstacles
     )
 
-    right = next(
-        (
-            i for i, p in enumerate(path)
+    if not pts:
 
-            if p[0] >= 16.65
-
-            and abs(p[1]-10.5) < .08
-        ),
-        None
-    )
-
-    for lane_y in (11.70, 9.30):
-
-        candidate = splice_path(
-            path,
-            left,
-            right,
-            [
-                (10.65, lane_y),
-                (14.75, lane_y)
-            ],
-            obstacles
+        return (
+            f"do lech ngang du kien "
+            f"{abs(dest-ref):.2f} m"
         )
 
-        if candidate is not None:
-
-            return candidate
-
-    return None
-
-
-# =========================================================
-# DETOUR AREA 4
-# SERVICE VEHICLE
-# =========================================================
-
-def return_detour_path(path, obstacles):
-
-    left = next(
-        (
-            i for i, p in enumerate(path)
-
-            if p[0] > 18.9
-
-            and 8.35 <= p[1] <= 8.85
-        ),
-        None
+    s0,s1,l0,l1 = obstacle_bounds(
+        key,
+        pts,
+        pose
     )
 
-    right = next(
-        (
-            i for i, p in enumerate(path)
+    i,j,sl = after
 
-            if abs(p[0]-19) < .08
+    local = sl[i:j+1]
 
-            and 1.1 <= p[1] <= 1.5
+    ds = np.maximum(
+        np.maximum(
+            s0-local[:,0],
+            local[:,0]-s1
         ),
-        None
+        0.
     )
 
-    for lane_x in (20.20, 17.80):
+    dl = np.maximum(
+        np.maximum(
+            l0-local[:,1],
+            local[:,1]-l1
+        ),
+        0.
+    )
 
-        candidate = splice_path(
-            path,
-            left,
-            right,
-            [
-                (lane_x, 7.0),
-                (lane_x, 3.7)
-            ],
-            obstacles
+    gap = float(
+        np.min(np.hypot(ds,dl))
+    )-ROBOT_RADIUS
+
+    side = (
+        "lat trai"
+        if dest > ref
+        else "lat phai"
+    )
+
+    lane = (
+        "than xe trong lan"
+        if dest+ROBOT_RADIUS <= divider
+        else (
+            "lan nhe vach giua"
+            if dest <= divider
+            else "tam xe qua vach giua khi can"
         )
+    )
 
-        if candidate is not None:
-
-            return candidate
-
-    return None
+    return (
+        f"{side} {abs(dest-ref):.2f} m | "
+        f"ho vat can du kien {gap:.2f} m | "
+        f"{lane}"
+    )
 
 
 # =========================================================
-# DETECT RANDOM STATIC OBSTACLES
+# DETECT AND PLAN OBSTACLE AVOIDANCE
 # =========================================================
 
 def find_detour(
@@ -457,178 +749,91 @@ def find_detour(
     handled
 ):
 
-    x, y, _ = pose
+    x,y,_ = pose
 
-    cases = []
+    keys = []
 
+    if goal == "LIBRARY" and x < -7.5:
 
-    # -----------------------------------------------------
-    # AREA 1
-    # -----------------------------------------------------
+        keys.append("CART")
 
-    if (
-        goal == "LIBRARY"
-        and "CART" not in handled
-        and x < -8.0
-    ):
+    if goal == "LECTURE" and x < 4.3 and y < 2.:
 
-        points = [
+        keys.append("WASTE")
 
-            (a, b)
+    if goal == "FINISH" and y > 7.1 and x < 14.:
 
-            for a, b in obstacles
+        keys.append("DRAIN")
 
-            if -9.65 <= a <= -7.95
+    if goal == "FINISH" and x > 15. and y > 4.5:
 
-            and -2.6 <= b <= 2.6
+        keys.append("SERVICE")
 
-        ]
+    for key in keys:
 
-        cases.append((
-            "CART",
-            first_detour_path,
-            points,
-            x < -11.7
-        ))
-
-
-    # -----------------------------------------------------
-    # AREA 2
-    # -----------------------------------------------------
-
-    if (
-        goal == "LECTURE"
-        and "WASTE" not in handled
-        and x < 3.0
-        and y < 2.0
-    ):
-
-        points = [
-
-            (a, b)
-
-            for a, b in obstacles
-
-            if 2.4 <= a <= 3.65
-
-            and -2.6 <= b <= 2.6
-
-        ]
-
-        cases.append((
-            "WASTE",
-            approach_detour_path,
-            points,
-            x < 1.0
-        ))
-
-
-    # -----------------------------------------------------
-    # AREA 3
-    # -----------------------------------------------------
-
-    if (
-        goal == "FINISH"
-        and "DRAIN" not in handled
-        and y > 7.7
-        and x < 12.1
-    ):
-
-        points = [
-
-            (a, b)
-
-            for a, b in obstacles
-
-            if 12.15 <= a <= 13.85
-
-            and 8.3 <= b <= 12.7
-
-        ]
-
-        cases.append((
-            "DRAIN",
-            loop_detour_path,
-            points,
-            x < 10.45
-        ))
-
-
-    # -----------------------------------------------------
-    # AREA 4
-    # -----------------------------------------------------
-
-    if (
-        goal == "FINISH"
-        and "SERVICE" not in handled
-        and x > 15.0
-        and y > 5.2
-    ):
-
-        points = [
-
-            (a, b)
-
-            for a, b in obstacles
-
-            if 16.8 <= a <= 21.2
-
-            and 4.25 <= b <= 5.95
-
-        ]
-
-        cases.append((
-            "SERVICE",
-            return_detour_path,
-            points,
-            y > 7.25
-        ))
-
-
-    # -----------------------------------------------------
-    # CHECK AND SELECT BYPASS
-    # -----------------------------------------------------
-
-    for key, planner, points, early in cases:
-
-        # No obstacle detected
-
-        if not points:
-
+        if key in handled:
             continue
 
-        # Obstacle does not intersect current route
+        direction,sc,length,width,span,lrange,divider = ZONES[key]
 
-        if path_clear(
-            path,
-            points,
-            ROBOT_RADIUS + .10
-        ):
-
-            continue
-
-        # Search alternative route
-
-        candidate = planner(
-            path,
+        points = observed_zone_points(
+            key,
             obstacles
         )
 
-        if candidate is not None and early:
+        if not points:
+            continue
 
-            return candidate, key, False
+        bounds = obstacle_bounds(
+            key,
+            points,
+            pose
+        )
 
-        # Stop if there is not enough distance
+        vehicle_s,_ = to_sl(
+            pose,
+            direction
+        )
 
-        if not early:
+        # Ignore obstacles that have already been passed.
+        if vehicle_s > bounds[1]+ROBOT_RADIUS:
+            continue
 
-            return None, key, True
+        check = envelope_points(
+            bounds,
+            direction
+        )
 
-    return None, None, False
+        # Keep the original lane when the path is clear.
+        if path_clear(
+            path,
+            check,
+            ROBOT_RADIUS+PASS_GAP
+        ):
+            continue
+
+        candidate = adaptive_bypass(
+            path,
+            key,
+            pose,
+            obstacles,
+            points
+        )
+
+        if candidate is not None:
+
+            return candidate,key,False
+
+        # Stop when there is no valid bypass.
+        if bounds[0]-vehicle_s <= 2.15:
+
+            return None,key,True
+
+    return None,None,False
 
 
 # =========================================================
-# OPTIMIZED DYNAMIC WINDOW APPROACH - NUMPY
+# VECTORIZED ACKERMANN DWA
 # =========================================================
 
 class DWAPlanner:
@@ -637,45 +842,28 @@ class DWAPlanner:
 
         self._route_ref = None
 
-        self._footprint = ROBOT_RADIUS * np.array([
+        self._footprint = ROBOT_RADIUS*np.array([
+            (0,0),
+            (1,0),
+            (-1,0),
+            (0,1),
+            (0,-1),
+            (.707,.707),
+            (.707,-.707),
+            (-.707,.707),
+            (-.707,-.707),
+        ],dtype=np.float64)
 
-            (0, 0),
-
-            (1, 0),
-
-            (-1, 0),
-
-            (0, 1),
-
-            (0, -1),
-
-            (.707, .707),
-
-            (.707, -.707),
-
-            (-.707, .707),
-
-            (-.707, -.707)
-
-        ], dtype=np.float64)
-
-        self._steers = (
-            np.arange(
-                -10,
-                11,
-                dtype=np.float64
-            ) * .05
-        )
+        self._steers = np.arange(
+            -10,
+            11,
+            dtype=np.float64
+        )*.05
 
 
-    # -----------------------------------------------------
-    # CACHE GLOBAL PATH
-    # -----------------------------------------------------
-
-    def _prepare_route(self, route):
+    def _prepare_route(self,route):
 
         if route is self._route_ref:
-
             return
 
         self._route_ref = route
@@ -687,7 +875,7 @@ class DWAPlanner:
 
         self._a = pts[:-1]
 
-        self._d = pts[1:] - pts[:-1]
+        self._d = pts[1:]-pts[:-1]
 
         self._d2 = np.sum(
             self._d*self._d,
@@ -695,19 +883,11 @@ class DWAPlanner:
         )
 
         self._denom = np.where(
-
             self._d2 < 1e-9,
-
             1.0,
-
             self._d2
-
         )
 
-
-    # -----------------------------------------------------
-    # PLAN LOCAL TRAJECTORY
-    # -----------------------------------------------------
 
     def plan(
         self,
@@ -719,54 +899,37 @@ class DWAPlanner:
         limit
     ):
 
-        x, y, yaw = pose
+        x,y,yaw = pose
 
         vmax = min(
-
             limit,
-
             MAX_SPEED,
-
-            max(0.0, current) + ACCEL*DT
-
+            max(0.0,current)+ACCEL*DT
         )
 
         if vmax <= 0 or len(route) < 2:
 
-            return 0.0, 0.0
+            return 0.,0.
 
         vmin = min(
-
             vmax,
-
-            max(0.0, current-ACCEL*DT)
-
+            max(0.0,current-ACCEL*DT)
         )
 
         speeds = np.array(
-
             sorted(set([
-
                 vmax,
-
                 (vmax+vmin)/2,
-
-                max(vmin, vmax*.5)
-
+                max(vmin,vmax*.5)
             ])),
-
             dtype=np.float64
-
         )
 
         speeds = speeds[speeds >= .01]
 
         if not speeds.size:
 
-            return 0.0, 0.0
-
-
-        # Candidate velocities and steering
+            return 0.,0.
 
         v = np.repeat(
             speeds,
@@ -779,26 +942,15 @@ class DWAPlanner:
         )
 
         omega = (
-            v / WHEEL_BASE
+            v/WHEEL_BASE
             * np.tan(steer)
         )
 
         n = len(v)
 
-        px = np.full(
-            n, x,
-            dtype=np.float64
-        )
-
-        py = np.full(
-            n, y,
-            dtype=np.float64
-        )
-
-        h = np.full(
-            n, yaw,
-            dtype=np.float64
-        )
+        px = np.full(n,x)
+        py = np.full(n,y)
+        h = np.full(n,yaw)
 
         safe = np.ones(
             n,
@@ -810,30 +962,21 @@ class DWAPlanner:
             4.0
         )
 
-
-        # Convert obstacle points to array
-
         obs = np.asarray(
             obstacles,
             dtype=np.float64
-        ).reshape(-1, 2)
+        ).reshape(-1,2)
 
         if len(obs):
 
             obs = obs[
-
                 np.sum(
-                    (obs-[x, y])**2,
+                    (obs-[x,y])**2,
                     axis=1
                 ) < 9.0
-
             ]
 
-
-        # -------------------------------------------------
-        # TRAJECTORY PREDICTION
-        # -------------------------------------------------
-
+        # Predict candidate trajectories.
         for _ in range(8):
 
             h += omega*.15
@@ -842,17 +985,14 @@ class DWAPlanner:
 
             py += v*np.sin(h)*.15
 
-
-            # Check road boundaries
-
             fx = (
-                px[:, None]
-                + self._footprint[:, 0]
+                px[:,None]
+                + self._footprint[:,0]
             )
 
             fy = (
-                py[:, None]
-                + self._footprint[:, 1]
+                py[:,None]
+                + self._footprint[:,1]
             )
 
             inside = np.zeros(
@@ -860,18 +1000,13 @@ class DWAPlanner:
                 dtype=bool
             )
 
-            for a, b, c, d in ROADS:
+            for a,b,c,d in ROADS:
 
                 inside |= (
-
                     (fx >= a)
-
                     & (fx <= b)
-
                     & (fy >= c)
-
                     & (fy <= d)
-
                 )
 
             safe &= np.all(
@@ -879,17 +1014,12 @@ class DWAPlanner:
                 axis=1
             )
 
-
-            # Check collisions
-
+            # Collision and minimum clearance.
             if len(obs):
 
                 d2 = (
-
-                    (px[:, None]-obs[:, 0])**2
-
-                    + (py[:, None]-obs[:, 1])**2
-
+                    (px[:,None]-obs[:,0])**2
+                    + (py[:,None]-obs[:,1])**2
                 )
 
                 closest = np.min(
@@ -899,7 +1029,7 @@ class DWAPlanner:
 
                 safe &= (
                     closest
-                    >= (ROBOT_RADIUS+.04)**2
+                    >= (ROBOT_RADIUS+HARD_GAP)**2
                 )
 
                 clearance2 = np.minimum(
@@ -909,137 +1039,91 @@ class DWAPlanner:
 
             if not np.any(safe):
 
-                return 0.0, 0.0
+                return 0.,0.
 
-
-        # -------------------------------------------------
-        # GLOBAL PATH DISTANCE
-        # -------------------------------------------------
-
+        # Calculate distance to global route.
         self._prepare_route(route)
 
         end = np.column_stack(
-            (px, py)
+            (px,py)
         )
 
         rel = (
-            end[:, None, :]
-            - self._a[None, :, :]
+            end[:,None,:]
+            - self._a[None,:,:]
         )
 
         t = np.clip(
-
             np.sum(
                 rel*self._d,
                 axis=2
-            ) / self._denom,
-
-            0.0,
-
-            1.0
-
+            )/self._denom,
+            0.,
+            1.
         )
 
-        t[:, self._d2 < 1e-9] = 0.0
+        t[:,self._d2 < 1e-9] = 0.
 
         delta = (
             rel
-            - t[:, :, None]*self._d
+            - t[:,:,None]*self._d
         )
 
         deviation = np.sqrt(
-
             np.min(
-
                 np.sum(
                     delta*delta,
                     axis=2
                 ),
-
                 axis=1
-
             )
-
         )
 
         safe &= deviation <= .85
 
-
-        # -------------------------------------------------
-        # DESIRED STEERING
-        # -------------------------------------------------
-
+        # Desired steering angle.
         angle = wrap(
-
             math.atan2(
                 target[1]-y,
                 target[0]-x
-            ) - yaw
-
+            )-yaw
         )
 
         desired = math.atan2(
-
             2*WHEEL_BASE*math.sin(angle),
-
-            max(
-                .1,
-                dist((x, y), target)
-            )
-
+            max(.1,dist((x,y),target))
         )
 
         desired = max(
-
             -MAX_STEER,
-
-            min(MAX_STEER, desired)
-
+            min(MAX_STEER,desired)
         )
 
-
-        # Heading cost
-
         dh = (
-
             np.arctan2(
                 target[1]-py,
                 target[0]-px
-            ) - h
-
+            )-h
         )
 
         heading = np.abs(
-
             np.arctan2(
                 np.sin(dh),
                 np.cos(dh)
             )
-
         )
 
-
-        # -------------------------------------------------
-        # DWA COST FUNCTION
-        # -------------------------------------------------
-
+        # DWA cost function.
         cost = (
-
             np.hypot(
                 px-target[0],
                 py-target[1]
             )
-
             + .60*heading
-
             + .50*np.abs(desired-steer)
-
-            + .75*deviation
-
+            + 1.05*deviation
             - .20*v
-
             + .08/(np.sqrt(clearance2)+.1)
-
         )
 
         cost[~safe] = np.inf
@@ -1050,7 +1134,7 @@ class DWAPlanner:
 
         if not np.isfinite(cost[i]):
 
-            return 0.0, 0.0
+            return 0.,0.
 
         return (
             float(v[i]),
@@ -1059,7 +1143,100 @@ class DWAPlanner:
 
 
 # =========================================================
-# ROS 2 DWA NODE
+# SPEED AND LOOKAHEAD CONTROL
+# =========================================================
+
+def control_parameters(
+    pose,
+    route,
+    goal,
+    handled
+):
+
+    x,y,yaw = pose
+
+    distance = dist(
+        (x,y),
+        route[-1]
+    )
+
+    dock = (
+        goal in DOCK_YAW
+        and distance < 3.0
+    )
+
+    target = target_point(
+        (x,y),
+        route,
+        1.0 if dock else LOOKAHEAD
+    )
+
+    angle = abs(
+        wrap(
+            math.atan2(
+                target[1]-y,
+                target[0]-x
+            )-yaw
+        )
+    )
+
+    limit = (
+        .80
+        if handled and (
+            goal != "FINISH"
+            or y > 2.2
+        )
+        else MAX_SPEED
+    )
+
+    if angle > .25:
+
+        limit = min(limit,.65)
+
+    if dock:
+
+        limit = min(limit,.45)
+
+    if distance < 1.5:
+
+        limit = min(
+            limit,
+            max(.10,distance*.50)
+        )
+
+    if goal == "FINISH" and x > 22:
+
+        limit = min(limit,.40)
+
+    return target,limit
+
+
+# =========================================================
+# FINAL ROAD CLOSURE
+# =========================================================
+
+def barrier_distance(pose, obstacles):
+
+    x,y,_ = pose
+
+    if x <= 21.8 or abs(y+1.45) > .9:
+
+        return None
+
+    front = [
+        ox-x
+        for ox,oy in obstacles
+
+        if ox > x
+        and abs(oy-y) < .67
+        and abs(ox-CLOSURE_FRONT) < .75
+    ]
+
+    return min(front) if front else None
+
+
+# =========================================================
+# ROS 2 NODE
 # =========================================================
 
 class DWANode(Node):
@@ -1070,13 +1247,13 @@ class DWANode(Node):
 
         self.planner = DWAPlanner()
 
-        self.pose = (*START, 0.0)
+        self.pose = (*START,0.)
 
         self.offset = None
 
-        self.velocity = 0.0
+        self.velocity = 0.
 
-        self.measured_speed = 0.0
+        self.measured_speed = 0.
 
         self.last_odom = None
 
@@ -1096,70 +1273,39 @@ class DWANode(Node):
 
         self.last_state = ""
 
-
-        # -------------------------------------------------
-        # PUBLISHERS
-        # -------------------------------------------------
-
+        # Publishers
         self.cmd = self.create_publisher(
-
             Twist,
-
             "/cmd_vel",
-
             10
-
         )
 
         self.status = self.create_publisher(
-
             String,
-
             "/mission/status",
-
             10
-
         )
 
-
-        # -------------------------------------------------
-        # SUBSCRIBERS
-        # -------------------------------------------------
-
+        # Subscriptions
         self.create_subscription(
-
             String,
-
             "/mission/path",
-
             self.path_cb,
-
             PATH_QOS
-
         )
 
         self.create_subscription(
-
             Odometry,
-
             "/model/delivery_robot/odometry",
-
             self.odom_cb,
-
             qos_profile_sensor_data
-
         )
 
         self.create_subscription(
-
             LaserScan,
-
             "/scan",
-
             self.scan_cb,
-
             qos_profile_sensor_data
-
         )
 
         self.create_timer(
@@ -1168,13 +1314,9 @@ class DWANode(Node):
         )
 
         self.get_logger().info(
-            "DWA Node san sang"
+            "DWA Node san sang - curbside docking"
         )
 
-
-    # -----------------------------------------------------
-    # SIMULATION TIME
-    # -----------------------------------------------------
 
     def now(self):
 
@@ -1184,40 +1326,24 @@ class DWANode(Node):
         )
 
 
-    # -----------------------------------------------------
-    # REPORT STATUS
-    # -----------------------------------------------------
-
-    def report(self, state, reason=""):
+    def report(self,state,reason=""):
 
         if state == self.last_state:
-
             return
 
         self.last_state = state
 
-        data = {
-
-            "id": self.id,
-
-            "state": state,
-
-            "reason": reason,
-
-            "x": self.pose[0],
-
-            "y": self.pose[1],
-
-            "yaw": self.pose[2]
-
-        }
-
         self.status.publish(
-
             String(
-                data=json.dumps(data)
+                data=json.dumps({
+                    "id":self.id,
+                    "state":state,
+                    "reason":reason,
+                    "x":self.pose[0],
+                    "y":self.pose[1],
+                    "yaw":self.pose[2]
+                })
             )
-
         )
 
         self.get_logger().info(
@@ -1225,21 +1351,14 @@ class DWANode(Node):
         )
 
 
-    # -----------------------------------------------------
-    # DRIVE ROBOT
-    # -----------------------------------------------------
-
-    def drive(self, v, steer=0.0):
+    def drive(self,v,steer=0.):
 
         msg = Twist()
 
         msg.linear.x = float(v)
 
         msg.angular.z = float(
-
-            v / WHEEL_BASE
-            * math.tan(steer)
-
+            v/WHEEL_BASE*math.tan(steer)
         )
 
         self.cmd.publish(msg)
@@ -1247,11 +1366,7 @@ class DWANode(Node):
         self.velocity = v
 
 
-    # -----------------------------------------------------
-    # RECEIVE GLOBAL PATH
-    # -----------------------------------------------------
-
-    def path_cb(self, msg):
+    def path_cb(self,msg):
 
         try:
 
@@ -1260,11 +1375,8 @@ class DWANode(Node):
             id_ = int(data["id"])
 
             pts = [
-
-                (float(p[0]), float(p[1]))
-
+                (float(p[0]),float(p[1]))
                 for p in data["points"]
-
             ]
 
             if id_ <= self.id or len(pts) < 2:
@@ -1299,11 +1411,7 @@ class DWANode(Node):
             )
 
 
-    # -----------------------------------------------------
-    # ODOMETRY CALLBACK
-    # -----------------------------------------------------
-
-    def odom_cb(self, msg):
+    def odom_cb(self,msg):
 
         p = msg.pose.pose.position
 
@@ -1312,69 +1420,50 @@ class DWANode(Node):
         if self.offset is None:
 
             self.offset = (
-
                 START[0]-p.x,
-
                 START[1]-p.y
-
             )
 
         yaw = math.atan2(
-
-            2*(q.w*q.z + q.x*q.y),
-
-            1-2*(q.y*q.y + q.z*q.z)
-
+            2*(q.w*q.z+q.x*q.y),
+            1-2*(q.y*q.y+q.z*q.z)
         )
 
         self.pose = (
-
-            p.x + self.offset[0],
-
-            p.y + self.offset[1],
-
+            p.x+self.offset[0],
+            p.y+self.offset[1],
             yaw
-
         )
 
         self.measured_speed = math.hypot(
-
             msg.twist.twist.linear.x,
-
             msg.twist.twist.linear.y
-
         )
 
         self.last_odom = self.now()
 
 
-    # -----------------------------------------------------
-    # LIDAR CALLBACK
-    # -----------------------------------------------------
-
-    def scan_cb(self, msg):
+    def scan_cb(self,msg):
 
         if self.offset is None:
 
             return
 
-        x, y, yaw = self.pose
+        x,y,yaw = self.pose
 
         lx = (
-            x
-            + LIDAR_OFFSET*math.cos(yaw)
+            x+LIDAR_OFFSET*math.cos(yaw)
         )
 
         ly = (
-            y
-            + LIDAR_OFFSET*math.sin(yaw)
+            y+LIDAR_OFFSET*math.sin(yaw)
         )
 
         pts = []
 
         valid = False
 
-        for i, r in enumerate(msg.ranges):
+        for i,r in enumerate(msg.ranges):
 
             if math.isinf(r) and r > 0:
 
@@ -1396,21 +1485,14 @@ class DWANode(Node):
                 continue
 
             a = (
-
                 yaw
-
                 + msg.angle_min
-
                 + i*msg.angle_increment
-
             )
 
             pts.append((
-
-                lx + r*math.cos(a),
-
-                ly + r*math.sin(a)
-
+                lx+r*math.cos(a),
+                ly+r*math.sin(a)
             ))
 
         if valid:
@@ -1420,16 +1502,15 @@ class DWANode(Node):
             self.last_scan = self.now()
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # MAIN CONTROL LOOP
-    # -----------------------------------------------------
+    # =====================================================
 
     def control(self):
 
         now = self.now()
 
-        # Sensor safety check
-
+        # Stop on missing/stale sensor data.
         if (
             self.done
             or not self.route
@@ -1443,63 +1524,78 @@ class DWANode(Node):
 
             return
 
-        x, y, yaw = self.pose
-
-        end = self.route[-1]
+        x,y,yaw = self.pose
 
         distance = dist(
-            (x, y),
-            end
+            (x,y),
+            self.route[-1]
         )
 
+        tol = (
+            DOCK_TOL
+            if self.goal in DOCK_YAW
+            else .32
+        )
 
-        # -------------------------------------------------
-        # ARRIVAL AT DELIVERY POINT
-        # -------------------------------------------------
-
-        if distance <= .32:
+        # Verify the vehicle has entered the delivery bay.
+        if distance <= tol:
 
             self.drive(0)
 
             if self.measured_speed < .06:
 
+                if (
+                    self.goal in DOCK_YAW
+                    and abs(
+                        wrap(
+                            yaw-DOCK_YAW[self.goal]
+                        )
+                    ) > .45
+                ):
+
+                    self.report(
+                        "WAITING",
+                        "Sai huong do xe; kiem tra o giao nhan"
+                    )
+
+                    return
+
                 self.done = True
 
-                self.report("ARRIVED")
+                self.report(
+                    "ARRIVED",
+                    "Da vao o giao nhan"
+                    if self.goal in DOCK_YAW
+                    else ""
+                )
 
             return
 
-
-        # -------------------------------------------------
-        # RANDOM OBSTACLE AVOIDANCE
-        # -------------------------------------------------
-
-        bypass, key, must_stop = find_detour(
-
+        # Adaptive obstacle avoidance.
+        bypass,key,must_stop = find_detour(
             self.goal,
-
             self.pose,
-
             self.route,
-
             self.obstacles,
-
             self.handled
-
         )
 
         if bypass is not None:
+
+            detail = detour_summary(
+                key,
+                self.route,
+                bypass,
+                self.pose,
+                self.obstacles
+            )
 
             self.route = bypass
 
             self.handled.add(key)
 
             self.get_logger().info(
-
-                f"LiDAR: {DETOUR_LABELS[key]} "
-
-                f"- di vong an toan"
-
+                f"LiDAR: {DETOUR_LABELS[key]} | {detail}"
             )
 
         elif must_stop:
@@ -1507,43 +1603,21 @@ class DWANode(Node):
             self.drive(0)
 
             self.report(
-
                 "WAITING",
-
-                f"{DETOUR_LABELS[key]}: "
-
-                f"khong co duong vuot"
-
+                f"{DETOUR_LABELS[key]}: khong co duong vuot"
             )
 
             return
 
+        # Stop before the construction barrier.
+        if self.goal == "FINISH":
 
-        # -------------------------------------------------
-        # FINAL ROAD CLOSURE
-        # -------------------------------------------------
+            front = barrier_distance(
+                self.pose,
+                self.obstacles
+            )
 
-        if (
-            self.goal == "FINISH"
-            and x > 21.8
-            and abs(y+1) < .9
-        ):
-
-            front = [
-
-                ox-x
-
-                for ox, oy in self.obstacles
-
-                if ox > x
-
-                and abs(oy-y) < .67
-
-                and abs(ox-CLOSURE_FRONT) < .75
-
-            ]
-
-            if front and min(front) <= STOP_DISTANCE:
+            if front is not None and front <= STOP_DISTANCE:
 
                 self.drive(0)
 
@@ -1552,136 +1626,43 @@ class DWANode(Node):
                     self.done = True
 
                     self.report(
-
                         "BLOCKED",
-
-                        "Duong dong do thi cong; "
-
-                        "khong duoc vuot rao"
-
+                        "Duong dong do thi cong; khong vuot rao"
                     )
 
                 return
 
-
-        # -------------------------------------------------
-        # LOOKAHEAD TARGET
-        # -------------------------------------------------
-
-        target = target_point(
-
-            (x, y),
-
-            self.route
-
-        )
-
-        angle = abs(
-
-            wrap(
-
-                math.atan2(
-
-                    target[1]-y,
-
-                    target[0]-x
-
-                ) - yaw
-
-            )
-
-        )
-
-
-        # -------------------------------------------------
-        # SPEED CONTROL
-        # -------------------------------------------------
-
-        if self.handled and (
-            self.goal != "FINISH"
-            or y > 2.2
-        ):
-
-            limit = .80
-
-        else:
-
-            limit = MAX_SPEED
-
-
-        # Reduce speed when turning
-
-        if angle > .25:
-
-            limit = min(
-                limit,
-                .65
-            )
-
-
-        # Reduce speed near delivery point
-
-        if distance < 1.5:
-
-            limit = min(
-
-                limit,
-
-                max(.12, distance*.5)
-
-            )
-
-
-        # Reduce speed near construction area
-
-        if self.goal == "FINISH" and x > 22:
-
-            limit = min(
-                limit,
-                .40
-            )
-
-
-        # -------------------------------------------------
-        # OPTIMIZED DWA PLANNING
-        # -------------------------------------------------
-
-        v, steer = self.planner.plan(
-
+        # Calculate local trajectory.
+        target,limit = control_parameters(
             self.pose,
-
-            self.velocity,
-
-            target,
-
             self.route,
-
-            self.obstacles,
-
-            limit
-
+            self.goal,
+            self.handled
         )
 
-        self.drive(v, steer)
+        v,steer = self.planner.plan(
+            self.pose,
+            self.velocity,
+            target,
+            self.route,
+            self.obstacles,
+            limit
+        )
+
+        self.drive(v,steer)
 
         if v <= 0:
 
             self.report(
-
                 "WAITING",
-
                 "Khong co quy dao an toan"
-
             )
 
         elif self.last_state == "WAITING":
 
             self.report(
-
                 "RUNNING",
-
                 "Tiep tuc"
-
             )
 
 

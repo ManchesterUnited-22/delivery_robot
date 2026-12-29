@@ -1,0 +1,106 @@
+[0.036s] Invoking command in '/home/lap/delivery_robot_ws/build/DeliveryDualView': /usr/bin/cmake /home/lap/delivery_robot_ws/native_camera -DCMAKE_INSTALL_PREFIX=/home/lap/delivery_robot_ws/install/DeliveryDualView
+[0.436s] -- The CXX compiler identification is GNU 13.3.0
+[1.396s] -- Detecting CXX compiler ABI info
+[1.724s] -- Detecting CXX compiler ABI info - done
+[1.733s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[1.736s] -- Detecting CXX compile features
+[1.737s] -- Detecting CXX compile features - done
+[1.746s] -- Looking for gz-gui8 -- found version 8.4.0
+[1.773s] -- Searching for dependencies of gz-gui8
+[5.332s] -- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so (found version "3.21.12") 
+[5.344s] -- Checking for module 'tinyxml2'
+[5.367s] --   Found tinyxml2, version 10.0.0
+[5.411s] -- Looking for gz-utils2 -- found version 2.2.1
+[5.411s] -- Searching for dependencies of gz-utils2
+[5.416s] -- Looking for gz-math7 -- found version 7.7.0
+[5.417s] -- Searching for dependencies of gz-math7
+[5.417s] -- Looking for gz-utils2 -- found version 2.2.1
+[5.424s] -- Looking for gz-common5 -- found version 5.9.0
+[5.424s] -- Searching for dependencies of gz-common5
+[5.425s] -- Looking for gz-utils2 -- found version 2.2.1
+[5.508s] -- Looking for dlfcn.h - found
+[5.587s] -- Looking for libdl - found
+[5.589s] -- Found DL: TRUE  
+[5.598s] -- Checking for module 'uuid'
+[5.616s] --   Found uuid, version 2.39.3
+[5.656s] -- Found UUID: TRUE  
+[5.659s] -- Searching for <gz-common5> component [profiler]
+[5.661s] -- Looking for gz-common5-profiler -- found version 5.9.0
+[5.662s] -- Searching for dependencies of gz-common5-profiler
+[5.667s] -- Looking for gz-plugin2 -- found version 2.0.4
+[5.667s] -- Searching for dependencies of gz-plugin2
+[5.668s] -- Looking for gz-utils2 -- found version 2.2.1
+[5.669s] -- Searching for dependencies of gz-utils2
+[5.669s] -- Searching for <gz-utils2> component [cli]
+[5.673s] -- Looking for gz-utils2-cli -- found version 2.2.1
+[5.673s] -- Searching for dependencies of gz-utils2-cli
+[5.676s] -- Searching for <gz-plugin2> component [loader]
+[5.679s] -- Looking for gz-plugin2-loader -- found version 2.0.4
+[5.679s] -- Searching for dependencies of gz-plugin2-loader
+[5.680s] -- Searching for <gz-plugin2> component [register]
+[5.683s] -- Looking for gz-plugin2-register -- found version 2.0.4
+[5.684s] -- Searching for dependencies of gz-plugin2-register
+[5.687s] -- Looking for gz-transport13 -- found version 13.6.0
+[5.687s] -- Searching for dependencies of gz-transport13
+[10.031s] -- Config-file not installed for ZeroMQ -- checking for pkg-config
+[10.037s] -- Checking for module 'libzmq >= 4'
+[10.056s] --   Found libzmq, version 4.3.5
+[10.109s] -- Found ZeroMQ: TRUE (Required is at least version "4") 
+[10.199s] -- Looking for gz-utils2 -- found version 2.2.1
+[10.202s] -- Looking for gz-msgs10 -- found version 10.4.0
+[10.203s] -- Searching for dependencies of gz-msgs10
+[12.471s] -- Looking for gz-utils2 -- found version 2.2.1
+[12.471s] -- Looking for gz-math7 -- found version 7.7.0
+[12.649s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[12.662s] -- Looking for gz-rendering8 -- found version 8.2.3
+[12.662s] -- Searching for dependencies of gz-rendering8
+[12.662s] -- Looking for gz-math7 -- found version 7.7.0
+[12.663s] -- Searching for dependencies of gz-math7
+[12.663s] -- Looking for gz-utils2 -- found version 2.2.1
+[12.663s] -- Searching for <gz-math7> component [eigen3]
+[12.666s] -- Looking for gz-math7-eigen3 -- found version 7.7.0
+[12.666s] -- Searching for dependencies of gz-math7-eigen3
+[12.680s] -- Looking for gz-common5 -- found version 5.9.0
+[12.680s] -- Searching for dependencies of gz-common5
+[12.681s] -- Looking for gz-utils2 -- found version 2.2.1
+[12.681s] -- Looking for dlfcn.h - found
+[12.681s] -- Looking for libdl - found
+[12.690s] -- Searching for <gz-common5> component [graphics]
+[12.694s] -- Looking for gz-common5-graphics -- found version 5.9.0
+[12.695s] -- Searching for dependencies of gz-common5-graphics
+[12.695s] -- Looking for gz-math7 -- found version 7.7.0
+[12.706s] -- Found GzAssimp: TRUE (found version "5.3.0") 
+[12.707s] -- Searching for <gz-common5> component [events]
+[12.711s] -- Looking for gz-common5-events -- found version 5.9.0
+[12.711s] -- Searching for dependencies of gz-common5-events
+[12.711s] -- Looking for gz-math7 -- found version 7.7.0
+[12.713s] -- Searching for <gz-common5> component [geospatial]
+[12.717s] -- Looking for gz-common5-geospatial -- found version 5.9.0
+[12.717s] -- Searching for dependencies of gz-common5-geospatial
+[12.717s] -- Looking for gz-math7 -- found version 7.7.0
+[12.718s] -- Looking for gz-common5 -- found version 5.9.0
+[12.720s] -- Looking for gz-plugin2 -- found version 2.0.4
+[12.720s] -- Searching for dependencies of gz-plugin2
+[12.720s] -- Looking for gz-utils2 -- found version 2.2.1
+[12.721s] -- Searching for <gz-plugin2> component [all]
+[12.724s] -- Looking for all libraries of gz-plugin2 -- found version 2.0.4
+[12.724s] -- Looking for gz-plugin2 -- found version 2.0.4
+[12.726s] -- Looking for gz-utils2 -- found version 2.2.1
+[13.951s] -- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so  found components: OpenGL 
+[13.957s] -- Looking for gz-msgs10 -- found version 10.4.0
+[14.176s] -- Looking for gz-transport13 -- found version 13.6.0
+[14.176s] -- Looking for gz-msgs10 -- found version 10.4.0
+[14.177s] -- Looking for gz-plugin2 -- found version 2.0.4
+[14.186s] -- Found Threads: TRUE  
+[14.186s] -- Configuring done (14.1s)
+[14.220s] -- Generating done (0.0s)
+[14.225s] -- Build files have been written to: /home/lap/delivery_robot_ws/build/DeliveryDualView
+[14.238s] Invoked command in '/home/lap/delivery_robot_ws/build/DeliveryDualView' returned '0': /usr/bin/cmake /home/lap/delivery_robot_ws/native_camera -DCMAKE_INSTALL_PREFIX=/home/lap/delivery_robot_ws/install/DeliveryDualView
+[14.238s] Invoking command in '/home/lap/delivery_robot_ws/build/DeliveryDualView': /usr/bin/cmake --build /home/lap/delivery_robot_ws/build/DeliveryDualView -- -j16 -l16
+[14.287s] [  0%] Built target DeliveryDualView_autogen_timestamp_deps
+[14.306s] [ 14%] [34m[1mAutomatic MOC for target DeliveryDualView[0m
+[15.075s] [ 14%] Built target DeliveryDualView_autogen
+[15.077s] gmake[2]: *** No rule to make target '/home/lap/delivery_robot_ws/native_camera/DeliveryDualView.qml', needed by 'DeliveryDualView_autogen/EWIEGA46WW/qrc_DeliveryDualView.cpp'.  Stop.
+[15.077s] gmake[1]: *** [CMakeFiles/Makefile2:85: CMakeFiles/DeliveryDualView.dir/all] Error 2
+[15.077s] gmake: *** [Makefile:136: all] Error 2
+[15.079s] Invoked command in '/home/lap/delivery_robot_ws/build/DeliveryDualView' returned '2': /usr/bin/cmake --build /home/lap/delivery_robot_ws/build/DeliveryDualView -- -j16 -l16

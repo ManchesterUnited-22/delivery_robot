@@ -1,0 +1,20 @@
+{
+	"BUILD_DIR" : "/home/lap/delivery_robot_ws/build/DeliveryDualView/DeliveryDualView_autogen",
+	"CMAKE_BINARY_DIR" : "/home/lap/delivery_robot_ws/build/DeliveryDualView",
+	"CMAKE_CURRENT_BINARY_DIR" : "/home/lap/delivery_robot_ws/build/DeliveryDualView",
+	"CMAKE_CURRENT_SOURCE_DIR" : "/home/lap/delivery_robot_ws/native_camera",
+	"CMAKE_SOURCE_DIR" : "/home/lap/delivery_robot_ws/native_camera",
+	"GENERATOR" : "Unix Makefiles",
+	"INCLUDE_DIR" : "/home/lap/delivery_robot_ws/build/DeliveryDualView/DeliveryDualView_autogen/include",
+	"INPUTS" : [ "/home/lap/delivery_robot_ws/native_camera/DeliveryDualView.qml" ],
+	"LOCK_FILE" : "/home/lap/delivery_robot_ws/build/DeliveryDualView/CMakeFiles/DeliveryDualView_autogen.dir/AutoRcc_DeliveryDualView_EWIEGA46WW_Lock.lock",
+	"MULTI_CONFIG" : false,
+	"OPTIONS" : [ "-name", "DeliveryDualView" ],
+	"OUTPUT_CHECKSUM" : "EWIEGA46WW",
+	"OUTPUT_NAME" : "qrc_DeliveryDualView.cpp",
+	"RCC_EXECUTABLE" : "/usr/lib/qt5/bin/rcc",
+	"RCC_LIST_OPTIONS" : [ "--list" ],
+	"SETTINGS_FILE" : "/home/lap/delivery_robot_ws/build/DeliveryDualView/CMakeFiles/DeliveryDualView_autogen.dir/AutoRcc_DeliveryDualView_EWIEGA46WW_Used.txt",
+	"SOURCE" : "/home/lap/delivery_robot_ws/native_camera/DeliveryDualView.qrc",
+	"VERBOSITY" : 0
+}

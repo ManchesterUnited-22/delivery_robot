@@ -13,7 +13,7 @@ from xml.sax.saxutils import escape
 
 WORLD = "delivery_world"
 
-START = (-14.0, -1.0)
+START = (-14.0, -1.45)
 
 WHEEL_BASE = 0.70
 LIDAR_OFFSET = 0.25
@@ -23,33 +23,72 @@ ROBOT_TOP_Z = 0.88
 CLOSURE_X = 27.2
 CLOSURE_FRONT = CLOSURE_X - .65 / 2
 
+CAMPUS_XMIN, CAMPUS_XMAX = -32.0, 44.0
+CAMPUS_YMIN, CAMPUS_YMAX = -15.0, 23.0
+
+CAMPUS_WIDTH = CAMPUS_XMAX - CAMPUS_XMIN
+CAMPUS_HEIGHT = CAMPUS_YMAX - CAMPUS_YMIN
+
+CAMPUS_CX = (CAMPUS_XMIN + CAMPUS_XMAX) / 2.0
+CAMPUS_CY = (CAMPUS_YMIN + CAMPUS_YMAX) / 2.0
+
 
 # =========================================================
 # ROAD MAP
 # =========================================================
 
 ROADS = [
-    (-22.0, 34.0, -2.6, 2.6),
+    (-31.0, 40.0, -2.6, 2.6),
     (4.8, 9.2, 2.6, 12.7),
     (16.8, 21.2, 2.6, 12.7),
     (9.2, 16.8, 8.3, 12.7),
+
+    # Extra campus road
+    (-28.8, -24.6, 2.6, 17.0),
+
+    # Delivery bays
+    (-5.90, 6.40, -4.20, -2.60),
+    (9.20, 10.90, 3.00, 8.30),
 ]
+
+DOCK_YAW = {
+    "LIBRARY": 0.0,
+    "LECTURE": math.pi / 2
+}
+
+PICKUP_STATION = (-14.0, -2.95, .98)
 
 NODES = {
     "DEPOT": START,
-    "LIBRARY": (0.0, -1.0),
-    "J1": (7.0, -1.0),
-    "LECTURE": (7.0, 5.8),
-    "J2": (7.0, 10.5),
-    "J3": (19.0, 10.5),
-    "J4": (19.0, -1.0),
-    "FINISH": (31.0, -1.0),
+    "CART_APPROACH": (-11.5, -1.45),
+    "CART_EXIT": (-6.30, -1.45),
+    "LIB_ENTRY": (-4.90, -1.45),
+    "LIB_ALIGN": (-1.65, -3.25),
+    "LIBRARY": (.50, -3.25),
+    "LIB_EXIT": (2.00, -3.25),
+    "LIB_MERGE": (4.80, -1.45),
+    "J1": (7.70, -1.45),
+    "LEC_TURN": (7.70, 2.80),
+    "LEC_ALIGN": (9.95, 5.25),
+    "LECTURE": (9.95, 6.60),
+    "J2": (9.95, 10.05),
+    "J3": (18.00, 10.05),
+    "J4": (18.00, -1.45),
+    "FINISH": (31.00, -1.45),
 }
 
 EDGES = {
-    "DEPOT": ["LIBRARY"],
-    "LIBRARY": ["J1"],
-    "J1": ["LECTURE", "J4"],
+    "DEPOT": ["CART_APPROACH"],
+    "CART_APPROACH": ["CART_EXIT"],
+    "CART_EXIT": ["LIB_ENTRY"],
+    "LIB_ENTRY": ["LIB_ALIGN"],
+    "LIB_ALIGN": ["LIBRARY"],
+    "LIBRARY": ["LIB_EXIT"],
+    "LIB_EXIT": ["LIB_MERGE"],
+    "LIB_MERGE": ["J1"],
+    "J1": ["LEC_TURN"],
+    "LEC_TURN": ["LEC_ALIGN"],
+    "LEC_ALIGN": ["LECTURE"],
     "LECTURE": ["J2"],
     "J2": ["J3"],
     "J3": ["J4"],
@@ -58,8 +97,8 @@ EDGES = {
 }
 
 STATIONS = {
-    "LIBRARY": (0.0, -3.55, 0.98),
-    "LECTURE": (9.8, 5.8, 0.98),
+    "LIBRARY": (.50, -4.45, .98),
+    "LECTURE": (11.15, 6.60, .98),
 }
 
 
@@ -68,6 +107,96 @@ STATIONS = {
 # =========================================================
 
 def obstacle_layout(seed=None):
+
+    # =================================================
+    # RANDOM SEED
+    # =================================================
+
+    if seed is None:
+
+        env_seed = os.environ.get("DELIVERY_SEED")
+
+        seed = (
+
+            int(env_seed)
+
+            if env_seed is not None
+
+            else random.SystemRandom().randrange(2**32)
+
+        )
+
+    rng = random.Random(seed)
+
+    # =================================================
+    # VALID OBSTACLE POSITIONS
+    # =================================================
+
+    positions = {
+
+        # Maintenance cart.
+        # First delivery route.
+
+        "CART": [
+
+            (-8.80, -1.75, "CURB_RIGHT"),
+
+            (-8.80, -1.45, "BLOCK_LANE"),
+
+            (-8.80, -0.55, "CENTER_EDGE"),
+
+        ],
+
+        # Waste collection bins.
+        # Obstacle near the library exit.
+
+        "WASTE": [
+
+            (3.00, -1.85, "MERGE_BLOCK"),
+
+            (3.00, -1.65, "MERGE_EDGE"),
+
+        ],
+
+        # Drain maintenance.
+        # Road after the lecture hall.
+
+        "DRAIN": [
+
+            (14.10, 9.55, "CURB_RIGHT"),
+
+            (14.10, 10.60, "CENTER"),
+
+            (14.10, 10.80, "CENTER_EDGE"),
+
+        ],
+
+        # Campus service vehicle.
+        # Southbound road.
+
+        "SERVICE": [
+
+            (17.55, 5.10, "CURB_RIGHT"),
+
+            (18.80, 5.10, "CENTER_EDGE"),
+
+        ],
+
+    }
+
+    # =================================================
+    # GENERATE RANDOM LAYOUT
+    # =================================================
+
+    layout = {
+
+        key: rng.choice(options)
+
+        for key, options in positions.items()
+
+    }
+
+    return seed, layout
 
     if seed is None:
 
@@ -82,7 +211,6 @@ def obstacle_layout(seed=None):
     rng = random.Random(seed)
 
     slots = ["LEFT", "RIGHT", "CENTER", "CURB"]
-
     rng.shuffle(slots)
 
     layout = {}
@@ -95,15 +223,15 @@ def obstacle_layout(seed=None):
         main = key in ("CART", "WASTE")
 
         offset = {
-            "LEFT": 1.10,
-            "RIGHT": -1.00,
+            "LEFT": 1.60 if main else 1.45,
+            "RIGHT": -1.60 if main else -1.45,
             "CENTER": 0.0
         }.get(slot)
 
         if offset is None:
 
             offset = rng.choice((-1, 1)) * (
-                1.70 if main else 1.50
+                1.75 if main else 1.50
             )
 
         if key == "CART":
@@ -116,11 +244,9 @@ def obstacle_layout(seed=None):
 
         elif key == "DRAIN":
 
-            x, y = 13.0, 10.5 + offset
+            x, y = 14.10, 10.5 + offset
 
         else:
-
-            # Southbound road: left is east.
 
             x, y = 19.0 + offset, 5.10
 
@@ -172,6 +298,7 @@ def on_road(x, y):
 def astar(start, goal):
 
     if start not in NODES or goal not in NODES:
+
         raise ValueError("Invalid mission node")
 
     heap = [
@@ -186,6 +313,7 @@ def astar(start, goal):
         _, g, u = heapq.heappop(heap)
 
         if g > cost[u] + 1e-9:
+
             continue
 
         if u == goal:
@@ -193,6 +321,7 @@ def astar(start, goal):
             route = [u]
 
             while u != start:
+
                 u = parent[u]
                 route.append(u)
 
@@ -236,6 +365,7 @@ def with_curves(points, cut=2.2):
         l2 = dist(p, b)
 
         if min(l1, l2) < 1e-6:
+
             continue
 
         u = (
@@ -249,10 +379,16 @@ def with_curves(points, cut=2.2):
         )
 
         if abs(u[0]*v[1] - u[1]*v[0]) < 1e-6:
+
             out.append(p)
+
             continue
 
-        r = min(cut, .45*l1, .45*l2)
+        r = min(
+            cut,
+            .45*l1,
+            .45*l2
+        )
 
         q = (
             p[0] - r*u[0],
@@ -271,8 +407,13 @@ def with_curves(points, cut=2.2):
             t = j / 12
 
             out.append((
-                (1-t)**2*q[0] + 2*t*(1-t)*p[0] + t*t*s[0],
-                (1-t)**2*q[1] + 2*t*(1-t)*p[1] + t*t*s[1]
+                (1-t)**2*q[0]
+                + 2*t*(1-t)*p[0]
+                + t*t*s[0],
+
+                (1-t)**2*q[1]
+                + 2*t*(1-t)*p[1]
+                + t*t*s[1]
             ))
 
     out.append(points[-1])
@@ -281,7 +422,10 @@ def with_curves(points, cut=2.2):
 
     for a, b in zip(out, out[1:]):
 
-        n = max(1, math.ceil(dist(a, b) / .25))
+        n = max(
+            1,
+            math.ceil(dist(a, b) / .25)
+        )
 
         dense.extend(
             (
@@ -347,8 +491,12 @@ class Mesh:
         self.items = []
         self.n = 0
 
+
     def shape(
-        self, geom, pose, color,
+        self,
+        geom,
+        pose,
+        color,
         collision=False,
         texture=None,
         emissive=None
@@ -357,6 +505,7 @@ class Mesh:
         self.n += 1
 
         name = f"part_{self.n}"
+
         p = " ".join(map(str, pose))
 
         if collision:
@@ -374,8 +523,10 @@ class Mesh:
             f'</visual>'
         )
 
+
     def box(
-        self, x, y, z,
+        self,
+        x, y, z,
         sx, sy, sz,
         color,
         collision=False,
@@ -397,9 +548,13 @@ class Mesh:
             texture
         )
 
+
     def cylinder(
-        self, x, y, z, r, h,
-        color, collision=False
+        self,
+        x, y, z,
+        r, h,
+        color,
+        collision=False
     ):
 
         geom = (
@@ -416,9 +571,13 @@ class Mesh:
             collision
         )
 
+
     def sphere(
-        self, x, y, z, r,
-        color, emissive=None
+        self,
+        x, y, z,
+        r,
+        color,
+        emissive=None
     ):
 
         geom = (
@@ -433,6 +592,7 @@ class Mesh:
             color,
             emissive=emissive
         )
+
 
     def model(self, name, pose="0 0 0 0 0 0"):
 
@@ -453,9 +613,11 @@ class Mesh:
 def textures(folder):
 
     try:
+
         from PIL import Image, ImageDraw, ImageFont
 
     except ImportError:
+
         return {}
 
     assets = {}
@@ -470,11 +632,20 @@ def textures(folder):
         ("cart", "XE BẢO TRÌ"),
         ("waste", "THU GOM RÁC"),
         ("service", "XE CĂNG TIN"),
+        ("gym", "NHÀ THỂ CHẤT"),
+        ("dorm", "KÝ TÚC XÁ"),
+        ("courtyard", "SÂN SINH HOẠT"),
+        ("parking", "BÃI ĐỖ XE"),
+        ("entrance", "CỔNG TRƯỜNG"),
     ]
 
     for name, label in labels:
 
-        img = Image.new("RGB", (768, 180), "#f2eadb")
+        img = Image.new(
+            "RGB",
+            (768, 180),
+            "#f2eadb"
+        )
 
         draw = ImageDraw.Draw(img)
 
@@ -488,7 +659,11 @@ def textures(folder):
                     size
                 )
 
-                if draw.textlength(label, font=font) < 720:
+                if draw.textlength(
+                    label,
+                    font=font
+                ) < 720:
+
                     break
 
         except OSError:
@@ -531,13 +706,23 @@ def ground_sign(m, x, y, z, sx, sy, asset):
 # SCHOOL BUILDINGS
 # =========================================================
 
-def building(m, x, y, sx, sy, h, label, assets, side=1):
+def building(
+    m, x, y,
+    sx, sy, h,
+    label,
+    assets,
+    side=1
+):
 
     wall = "0.92 0.86 0.75 1"
     window = "0.23 0.41 0.55 1"
     trim = "0.95 0.92 0.85 1"
 
-    m.box(x, y, h/2, sx, sy, h, wall, True)
+    m.box(
+        x, y, h/2,
+        sx, sy, h,
+        wall, True
+    )
 
     m.box(
         x, y, h+.13,
@@ -566,6 +751,7 @@ def building(m, x, y, sx, sy, h, label, assets, side=1):
     for z in (1.3, 3.5, 5.7):
 
         if z + .65 > h:
+
             continue
 
         for j in range(int(sx/1.25)):
@@ -656,7 +842,10 @@ def tree(m, x, y):
 
     glow = "0.025 0.055 0.015 1"
 
-    m.sphere(x, y, 2.78, .83, colors[0], glow)
+    m.sphere(
+        x, y, 2.78,
+        .83, colors[0], glow
+    )
 
     for i in range(6):
 
@@ -715,7 +904,12 @@ def bench(m, x, y):
         )
 
 
-def wheel(m, x, y, z, r=.16, width=.075, yaw=0):
+def wheel(
+    m, x, y, z,
+    r=.16,
+    width=.075,
+    yaw=0
+):
 
     m.shape(
         f"<geometry><cylinder>"
@@ -848,7 +1042,10 @@ def waste_collection(m, assets, x, y):
 
         for dy in (-.29, .29):
 
-            wheel(m, px-.08, y+dy, .17, .14, .07)
+            wheel(
+                m, px-.08, y+dy,
+                .17, .14, .07
+            )
 
         m.box(
             px, y+.37, 1.15,
@@ -870,7 +1067,8 @@ def waste_collection(m, assets, x, y):
 def drain_repair(m, assets, x, y):
 
     m.cylinder(
-        x, y, .054, .30, .02,
+        x, y, .054,
+        .30, .02,
         "0.16 0.18 0.19 1"
     )
 
@@ -998,8 +1196,7 @@ def roadworks(m, assets):
 
     x = CLOSURE_FRONT + .08
 
-    # Physical full-width barricade
-
+    # Full-width physical barrier
     m.box(
         x, 0, .68,
         .16, 5.2, 1.04,
@@ -1028,7 +1225,6 @@ def roadworks(m, assets):
         )
 
     # Reflective strips
-
     for y in [i*.33 for i in range(-7, 8)]:
 
         for side in (-1, 1):
@@ -1040,7 +1236,6 @@ def roadworks(m, assets):
             )
 
     # Warning lights
-
     for y in (-2.40, 0, 2.40):
 
         m.box(
@@ -1055,8 +1250,7 @@ def roadworks(m, assets):
             "0.15 0.09 0.0 1"
         )
 
-    # Construction area behind barricade
-
+    # Construction area
     m.box(
         30.2, 0, .054,
         3.4, 1.75, .022,
@@ -1106,7 +1300,11 @@ def bicycle(m, x, y, color):
 
         wheel(m, x+dx, y, .32, .28, .045)
 
-    m.box(x, y, .57, .66, .08, .10, color)
+    m.box(
+        x, y, .57,
+        .66, .08, .10,
+        color
+    )
 
     m.box(
         x-.18, y, .80,
@@ -1134,6 +1332,439 @@ def bicycle(m, x, y, color):
 
 
 # =========================================================
+# CAMPUS EXTENSION
+# =========================================================
+
+def paved_area(
+    m,
+    xmin, xmax,
+    ymin, ymax,
+    color,
+    z=.025
+):
+
+    m.box(
+        (xmin+xmax)/2,
+        (ymin+ymax)/2,
+        z,
+        xmax-xmin,
+        ymax-ymin,
+        .03,
+        color
+    )
+
+
+def simple_facility(
+    m, x, y,
+    sx, sy, h,
+    label,
+    assets
+):
+
+    wall = "0.90 0.86 0.78 1"
+    glass = "0.26 0.45 0.58 1"
+    trim = "0.97 0.95 0.88 1"
+
+    m.box(
+        x, y, h/2,
+        sx, sy, h,
+        wall, True
+    )
+
+    m.box(
+        x, y, h+.12,
+        sx+.24, sy+.24, .24,
+        "0.36 0.46 0.52 1"
+    )
+
+    for z in (1.45, 3.55, 5.65):
+
+        if z+.45 >= h:
+
+            continue
+
+        for sign in (-1, 1):
+
+            m.box(
+                x, y+sign*(sy/2+.026), z,
+                sx-.90, .045, .82,
+                glass
+            )
+
+            m.box(
+                x+sign*(sx/2+.026), y, z,
+                .045, sy-.70, .82,
+                glass
+            )
+
+        for i in (-1, 0, 1):
+
+            m.box(
+                x+i*sx/4, y-sy/2-.052, z,
+                .095, .045, .86,
+                trim
+            )
+
+    m.box(
+        x, y-sy/2-.035, .98,
+        1.65, .06, 1.96,
+        "0.13 0.26 0.33 1"
+    )
+
+    m.box(
+        x, y-sy/2-.50, 2.25,
+        2.65, 1.06, .14,
+        trim
+    )
+
+    ground_sign(
+        m, x, y, h+.245,
+        min(sx-.6, 5.5),
+        1.15,
+        assets.get(label)
+    )
+
+
+def campus_extension(m, assets):
+
+    stone = "0.81 0.81 0.75 1"
+    plaza = "0.72 0.76 0.70 1"
+    edge = "0.96 0.95 0.88 1"
+
+    # School entrance
+    for y in (-3.75, 3.75):
+
+        m.box(
+            -29.85, y, 1.65,
+            .72, .72, 3.30,
+            "0.85 0.80 0.69 1",
+            True
+        )
+
+        m.box(
+            -29.85, y, 3.35,
+            .96, .96, .16,
+            "0.36 0.45 0.50 1"
+        )
+
+    m.box(
+        -29.85, 0, 3.62,
+        .62, 8.30, .45,
+        "0.34 0.43 0.49 1"
+    )
+
+    if assets.get("entrance"):
+
+        m.shape(
+            "<geometry><plane><normal>0 0 1</normal>"
+            "<size>7.4 .56</size></plane></geometry>",
+            (-29.85, 0, 3.854, 0, 0, math.pi/2),
+            "1 1 1 1",
+            texture=assets["entrance"]
+        )
+
+    # Gymnasium
+    paved_area(
+        m, -24.6, -14.0,
+        15.10, 16.15, stone
+    )
+
+    simple_facility(
+        m, -19.0, 18.90,
+        9.0, 4.70, 4.30,
+        "gym", assets
+    )
+
+    # Activity courtyard
+    paved_area(
+        m, -5.5, 9.5,
+        15.0, 21.0, plaza
+    )
+
+    paved_area(
+        m, -14.0, -5.5,
+        15.10, 16.15, stone
+    )
+
+    paved_area(
+        m, 9.5, 21.5,
+        15.10, 16.15, stone
+    )
+
+    for x in (-5.28, 9.28):
+
+        m.box(
+            x, 18.0, .046,
+            .10, 5.6, .008,
+            edge
+        )
+
+    for y in (15.22, 20.78):
+
+        m.box(
+            2.0, y, .046,
+            14.5, .10, .008,
+            edge
+        )
+
+    ground_sign(
+        m, 2.0, 18.0, .047,
+        6.0, 1.35,
+        assets.get("courtyard")
+    )
+
+    for x in (-3.7, 7.7):
+
+        m.box(
+            x, 19.95, .32,
+            1.35, .62, .64,
+            "0.55 0.57 0.49 1"
+        )
+
+        m.box(
+            x, 19.95, .67,
+            1.24, .55, .12,
+            "0.29 0.55 0.28 1"
+        )
+
+    # Dormitory
+    paved_area(
+        m, 21.5, 30.0,
+        15.10, 16.15, stone
+    )
+
+    paved_area(
+        m, 21.0, 21.65,
+        13.35, 15.10, stone
+    )
+
+    simple_facility(
+        m, 30.0, 18.85,
+        9.0, 5.00, 5.90,
+        "dorm", assets
+    )
+
+    # Parking lot
+    asphalt = "0.30 0.33 0.35 1"
+
+    paved_area(
+        m, 35.0, 40.0,
+        2.6, 4.65, asphalt
+    )
+
+    paved_area(
+        m, 34.5, 42.0,
+        4.65, 12.75, asphalt
+    )
+
+    for y in (5.0, 7.4, 9.8, 12.2):
+
+        m.box(
+            39.9, y, .045,
+            3.7, .085, .008,
+            edge
+        )
+
+    m.box(
+        41.72, 8.60, .045,
+        .085, 7.2, .008,
+        edge
+    )
+
+    for y, color in (
+        (6.2, "0.23 0.44 0.59 1"),
+        (11.0, "0.70 0.73 0.76 1")
+    ):
+
+        m.box(
+            39.85, y, .48,
+            3.15, 1.55, .65,
+            color, True
+        )
+
+        m.box(
+            39.70, y, 1.02,
+            1.68, 1.42, .52,
+            "0.22 0.29 0.33 1"
+        )
+
+        for dx in (-1.03, 1.03):
+
+            for dy in (-.77, .77):
+
+                m.box(
+                    39.85+dx, y+dy, .23,
+                    .48, .17, .43,
+                    "0.14 0.16 0.18 1"
+                )
+
+    ground_sign(
+        m, 36.0, 10.55, .048,
+        2.2, 1.05,
+        assets.get("parking")
+    )
+
+    # Low-cost decorative trees
+    for x, y in [
+        (-30.0, 20.0),
+        (-11.5, 20.6),
+        (12.0, 20.4),
+        (22.5, 20.0),
+        (39.8, 19.5),
+        (41.5, -9.0)
+    ]:
+
+        m.cylinder(
+            x, y, 1.15, .14, 2.3,
+            "0.49 0.33 0.21 1"
+        )
+
+        m.sphere(
+            x, y, 2.74, .88,
+            "0.35 0.65 0.24 1"
+        )
+
+        m.sphere(
+            x-.36, y+.10, 2.96, .60,
+            "0.49 0.72 0.30 1"
+        )
+
+        m.sphere(
+            x+.35, y-.09, 3.20, .62,
+            "0.43 0.69 0.26 1"
+        )
+
+
+# =========================================================
+# CAMERA PRESETS
+# =========================================================
+
+def camera_config(mode=None):
+
+    mode = (
+        mode or os.environ.get("DELIVERY_VIEW", "top")
+    ).strip().lower()
+
+    if mode in ("robot", "follow", "close"):
+
+        mode = "robot"
+
+        cx = START[0] - 6.0
+        cy = START[1] - 8.0
+        cz = 8.5
+
+        dx = START[0]-cx
+        dy = START[1]-cy
+
+        yaw = math.atan2(dy, dx)
+
+        pitch = math.atan2(
+            cz-.75,
+            math.hypot(dx,dy)
+        )
+
+    else:
+
+        mode = "top"
+
+        cx = CAMPUS_CX
+        cy = CAMPUS_CY-.08
+        cz = 45.0
+
+        yaw = math.pi/2
+
+        pitch = math.atan2(
+            cz,
+            CAMPUS_CY-cy
+        )
+
+    return mode, (
+        f"{cx} {cy} {cz} "
+        f"0 {pitch:.5f} {yaw:.5f}"
+    )
+
+
+# =========================================================
+# NATIVE GAZEBO CAMERA CONTROL
+# =========================================================
+
+def camera_panel_plugins(quiet_gui):
+
+    # Check the Gazebo user plugin folder.
+    paths = [
+        Path.home() / ".gz" / "gui" / "plugins"
+    ]
+
+    paths += [
+        Path(x)
+        for x in os.environ.get(
+            "GZ_GUI_PLUGIN_PATH",
+            ""
+        ).split(os.pathsep)
+        if x
+    ]
+
+    installed = any(
+        (folder / "libDeliveryCameraPanel.so").is_file()
+        for folder in paths
+    )
+
+    docked = """
+        <gz-gui>
+            <property key="state" type="string">docked</property>
+            <property key="width" type="double">340</property>
+            <property key="height" type="double">395</property>
+            <property key="showTitleBar" type="bool">true</property>
+            <property key="resizable" type="bool">true</property>
+        </gz-gui>
+    """
+
+    if installed:
+
+        print(
+            "[CAMPUS] Native Camera Control panel enabled",
+            flush=True
+        )
+
+        return f"""
+            <plugin
+                filename="DeliveryCameraPanel"
+                name="Camera Control">
+
+                {docked}
+
+                <center_x>{CAMPUS_CX}</center_x>
+                <center_y>{CAMPUS_CY}</center_y>
+
+            </plugin>
+
+            <plugin
+                filename="ViewAngle"
+                name="View Angle">
+
+                {quiet_gui}
+
+            </plugin>
+        """
+
+    print(
+        "[CAMPUS] Native panel not installed; "
+        "showing built-in Gazebo controls",
+        flush=True
+    )
+
+    return """
+        <plugin
+            filename="ViewAngle"
+            name="View Angle"/>
+
+        <plugin
+            filename="CameraTrackingConfig"
+            name="Camera Tracking Config"/>
+    """
+
+
+# =========================================================
 # CREATE WORLD
 # =========================================================
 
@@ -1141,23 +1772,24 @@ def create_world(folder):
 
     folder = Path(folder)
 
-    folder.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     assets = textures(folder)
 
     m = Mesh()
 
     # Ground
-
     m.box(
-        5, 2, -.10,
-        64, 30, .20,
+        CAMPUS_CX, CAMPUS_CY, -.10,
+        CAMPUS_WIDTH, CAMPUS_HEIGHT, .20,
         "0.48 0.67 0.34 1",
         True
     )
 
     # Asphalt roads
-
     asphalt = "0.25 0.28 0.31 1"
 
     for a, b, c, d in ROADS:
@@ -1173,16 +1805,22 @@ def create_world(folder):
         )
 
     # Sidewalks
-
     walkways = [
-        (-22, 34, -3.25, -2.6),
-        (-22, 4.8, 2.6, 3.25),
+        (-31, -5.90, -3.25, -2.6),
+        (6.40, 40, -3.25, -2.6),
+        (-31, -28.8, 2.6, 3.25),
+        (-24.6, 4.8, 2.6, 3.25),
         (9.2, 16.8, 2.6, 3.25),
-        (21.2, 34, 2.6, 3.25),
+        (21.2, 35, 2.6, 3.25),
+
+        (-29.45, -28.8, 3.25, 17.0),
+        (-24.6, -23.95, 3.25, 17.0),
+        (-29.45, -23.95, 17.0, 17.65),
+
         (4.15, 4.8, 3.25, 13.35),
         (21.2, 21.85, 3.25, 13.35),
         (4.8, 21.2, 12.7, 13.35),
-        (9.2, 9.75, 3.25, 8.3),
+        (10.90, 11.55, 3.25, 8.05),
         (16.25, 16.8, 3.25, 8.3),
         (9.75, 16.25, 7.75, 8.3),
     ]
@@ -1200,12 +1838,15 @@ def create_world(folder):
         )
 
     # Road markings
-
     white = "0.96 0.96 0.91 1"
 
-    for x in range(-20, 34, 3):
+    for x in range(-29, 40, 3):
 
-        if min(abs(x-7), abs(x-19)) > 2.5:
+        if min(
+            abs(x-7),
+            abs(x-19),
+            abs(x+26.7)
+        ) > 2.5:
 
             m.box(
                 x, 0, .051,
@@ -1213,12 +1854,32 @@ def create_world(folder):
                 white
             )
 
-    m.box(6, -2.48, .051, 56, .10, .008, white)
+    # Leave delivery bay entrances open
+    m.box(
+        (-31-5.9)/2,
+        -2.48, .051,
+        25.1, .10, .008,
+        white
+    )
+
+    m.box(
+        (6.4+40)/2,
+        -2.48, .051,
+        33.6, .10, .008,
+        white
+    )
+
+    m.box(
+        .25, -4.10, .051,
+        12.1, .10, .008,
+        white
+    )
 
     for a, b in [
-        (-22, 4.8),
+        (-31, -28.8),
+        (-24.6, 4.8),
         (9.2, 16.8),
-        (21.2, 34)
+        (21.2, 35)
     ]:
 
         m.box(
@@ -1230,7 +1891,7 @@ def create_world(folder):
     for x, y0, y1 in [
         (4.94, 2.65, 12.51),
         (21.06, 2.65, 12.51),
-        (9.06, 2.65, 8.11),
+        (9.06, 2.65, 3.0),
         (16.94, 2.65, 8.11)
     ]:
 
@@ -1240,45 +1901,104 @@ def create_world(folder):
             white
         )
 
-    m.box(13, 12.56, .051, 16.21, .09, .008, white)
+    m.box(
+        13, 12.56, .051,
+        16.21, .09, .008,
+        white
+    )
 
-    m.box(13, 8.44, .051, 7.76, .09, .008, white)
+    m.box(
+        13.9, 8.44, .051,
+        5.96, .09, .008,
+        white
+    )
 
-    # Buildings
+    m.box(
+        10.79, 5.65, .051,
+        .09, 5.10, .008,
+        white
+    )
+
+    # Western access road markings
+    for x in (-28.66, -24.74):
+
+        m.box(
+            x, 9.80, .051,
+            .09, 14.10, .008,
+            white
+        )
+
+    m.box(
+        -26.7, 16.86, .051,
+        4.0, .09, .008,
+        white
+    )
+
+    for y in (5.8, 8.8, 11.8, 14.8):
+
+        m.box(
+            -26.7, y, .051,
+            .09, 1.35, .008,
+            white
+        )
+
+    # =====================================================
+    # BUILDINGS
+    # =====================================================
 
     building(
-        m, -14, -6.5, 6.3, 4.4, 3.7,
+        m, -14, -6.5,
+        6.3, 4.4, 3.7,
         "depot", assets
     )
 
     building(
-        m, 0, -6.6, 8.0, 4.7, 6.8,
+        m, 0, -7.65,
+        8.0, 4.7, 6.8,
         "library", assets
     )
 
     building(
-        m, 13, 5.7, 5.5, 4.1, 5.4,
-        "lecture", assets, side=-1
+        m, 14.25, 5.7,
+        5.0, 4.1, 5.4,
+        "lecture", assets,
+        side=-1
     )
 
     building(
-        m, -11, 9.5, 9.0, 4.6, 6.8,
-        "school", assets, side=-1
+        m, -11, 9.5,
+        9.0, 4.6, 6.8,
+        "school", assets,
+        side=-1
     )
 
     building(
-        m, 27, 6, 7.0, 4.0, 5.4,
-        "school", assets, side=-1
+        m, 27, 6,
+        7.0, 4.0, 5.4,
+        "school", assets,
+        side=-1
     )
 
-    # Trees
+    # =====================================================
+    # TREES
+    # =====================================================
 
     tree_positions = [
-        (-20, -4), (-18, 4), (-13, 4),
-        (-8, -3.9), (-4, 4), (1, 4),
-        (3, -4), (11, -4), (14, -4),
-        (23, -4), (29, -4), (24, 13),
-        (4, 13), (-5, 13), (-17, 13)
+        (-20, -4),
+        (-18, 4),
+        (-13, 4),
+        (-8, -3.9),
+        (-4, 4),
+        (1, 4),
+        (6.95, -5.0),
+        (11, -4),
+        (14, -4),
+        (23, -4),
+        (29, -4),
+        (24, 13),
+        (4, 13),
+        (-5, 13),
+        (-17, 13)
     ]
 
     for x, y in tree_positions:
@@ -1286,13 +2006,11 @@ def create_world(folder):
         tree(m, x, y)
 
     # Street lamps
-
-    for x in (-19, -10, -5, 4, 11, 16, 24, 31):
+    for x in (-19, -10, 11, 16, 24, 31):
 
         lamp(m, x, -3.15)
 
     # Benches and planters
-
     for x, y in [
         (-11, 4.0),
         (-3, 4.1),
@@ -1315,7 +2033,6 @@ def create_world(folder):
         )
 
     # Basketball court
-
     m.box(
         -3.0, 8.0, .03,
         6.0, 6.8, .035,
@@ -1352,9 +2069,56 @@ def create_world(folder):
             white
         )
 
-    # Delivery stations
+    # =====================================================
+    # DELIVERY BAYS
+    # =====================================================
 
-    for x, y, z in STATIONS.values():
+    bay_color = "0.24 0.49 0.44 1"
+
+    for x, y, w, h in (
+        (.50, -3.25, 2.8, 1.65),
+        (9.95, 6.60, 1.65, 2.8)
+    ):
+
+        m.box(
+            x, y, .046,
+            w, h, .006,
+            bay_color
+        )
+
+        for side in (-1, 1):
+
+            m.box(
+                x+side*(w/2-.035),
+                y, .053,
+                .06, h, .008,
+                white
+            )
+
+            m.box(
+                x,
+                y+side*(h/2-.035), .053,
+                w, .06, .008,
+                white
+            )
+
+    m.box(
+        .50, -3.25, .055,
+        .12, .9, .008,
+        white
+    )
+
+    m.box(
+        9.95, 6.60, .055,
+        .9, .12, .008,
+        white
+    )
+
+    # Pickup and delivery counters
+    for x, y, z in [
+        PICKUP_STATION,
+        *STATIONS.values()
+    ]:
 
         m.box(
             x, y, .42,
@@ -1368,13 +2132,6 @@ def create_world(folder):
             .75, .75, .08,
             "0.81 0.83 0.81 1"
         )
-
-        m.box(
-            x, y+.24, 1.13,
-            .75, .10, .5,
-            "0.13 0.48 0.37 1"
-        )
-
 
     # =====================================================
     # RANDOM STATIC OBSTACLES
@@ -1396,25 +2153,28 @@ def create_world(folder):
         )
 
     maintenance_cart(
-        m, assets, *layout["CART"][:2]
+        m, assets,
+        *layout["CART"][:2]
     )
 
     waste_collection(
-        m, assets, *layout["WASTE"][:2]
+        m, assets,
+        *layout["WASTE"][:2]
     )
 
     drain_repair(
-        m, assets, *layout["DRAIN"][:2]
+        m, assets,
+        *layout["DRAIN"][:2]
     )
 
     service_vehicle(
-        m, assets, *layout["SERVICE"][:2]
+        m, assets,
+        *layout["SERVICE"][:2]
     )
 
     roadworks(m, assets)
 
     # Bicycle parking
-
     m.box(
         -19, 7, .026,
         5.0, 3.0, .025,
@@ -1427,14 +2187,22 @@ def create_world(folder):
         "0.19 0.56 0.36 1"
     )):
 
-        bicycle(m, -19, 6.1+i*.85, color)
+        bicycle(
+            m, -19,
+            6.1+i*.85,
+            color
+        )
 
+    # Campus extension
+    campus_extension(m, assets)
 
     # =====================================================
     # DELIVERY ANIMATION PROPS
     # =====================================================
 
-    models = [m.model("campus")]
+    models = [
+        m.model("campus")
+    ]
 
     for i in (1, 2):
 
@@ -1455,10 +2223,13 @@ def create_world(folder):
         models.append(
             prop.model(
                 f"parcel_{i}",
-                "0 0 -5 0 0 0"
+                f"{PICKUP_STATION[0]+(-.17 if i==1 else .17)} "
+                f"{PICKUP_STATION[1]} "
+                f"{PICKUP_STATION[2]} 0 0 0"
             )
         )
 
+    # Cargo lid
     lid = Mesh()
 
     lid.box(
@@ -1474,25 +2245,33 @@ def create_world(folder):
         )
     )
 
+    # Transfer tray
+    tray = Mesh()
+
+    tray.box(
+        0, 0, 0,
+        1.10, .31, .035,
+        "0.68 0.73 0.75 1"
+    )
+
+    models.append(
+        tray.model(
+            "transfer_tray",
+            "0 0 -5 0 0 0"
+        )
+    )
 
     # =====================================================
     # CAMERA
     # =====================================================
 
-    cx, cy, cz = 13.0, -24.0, 46.0
+    view_mode, camera_pose = camera_config("top")
 
-    tx, ty, tz = cx, 3.0, 1.0
-
-    yaw = math.pi/2
-
-    pitch = math.atan2(
-        cz-tz,
-        ty-cy
-    )
-
-    camera_pose = (
-        f"{cx} {cy} {cz} "
-        f"0 {pitch:.5f} {yaw:.5f}"
+    print(
+        f"[CAMPUS] Size: "
+        f"{CAMPUS_WIDTH:g} x {CAMPUS_HEIGHT:g} m"
+        f" | Camera: {view_mode} | {camera_pose}",
+        flush=True
     )
 
     quiet_gui = """
@@ -1505,9 +2284,8 @@ def create_world(folder):
     </gz-gui>
     """
 
-
     # =====================================================
-    # SDF WORLD
+    # GAZEBO SDF WORLD
     # =====================================================
 
     sdf = f"""<?xml version="1.0"?>
@@ -1554,11 +2332,8 @@ def create_world(folder):
             <surface_model>EARTH_WGS84</surface_model>
 
             <latitude_deg>10.77</latitude_deg>
-
             <longitude_deg>106.69</longitude_deg>
-
             <elevation>0</elevation>
-
             <heading_deg>0</heading_deg>
 
         </spherical_coordinates>
@@ -1585,7 +2360,7 @@ def create_world(folder):
 
             <diffuse>0.95 0.95 0.90 1</diffuse>
 
-            <specular>0.15 0.15 0.15 1</specular>
+            <specular>0.15 0.14 0.15 1</specular>
 
             <direction>-0.35 0.25 -1</direction>
 
@@ -1593,13 +2368,19 @@ def create_world(folder):
 
         <gui fullscreen="0">
 
-            <plugin filename="MinimalScene" name="3D View">
+            <plugin
+                filename="MinimalScene"
+                name="3D View">
 
                 <gz-gui>
 
-                    <property type="string" key="state">docked</property>
+                    <property
+                        type="string"
+                        key="state">docked</property>
 
-                    <property type="bool" key="showTitleBar">false</property>
+                    <property
+                        type="bool"
+                        key="showTitleBar">false</property>
 
                 </gz-gui>
 
@@ -1607,13 +2388,21 @@ def create_world(folder):
 
                 <scene>scene</scene>
 
-                <ambient_light>0.75 0.77 0.75 1</ambient_light>
+                <ambient_light>
+                    0.75 0.77 0.75 1
+                </ambient_light>
 
-                <background_color>0.79 0.87 0.94 1</background_color>
+                <background_color>
+                    0.79 0.87 0.94 1
+                </background_color>
 
-                <camera_pose>{camera_pose}</camera_pose>
+                <camera_pose>
+                    {camera_pose}
+                </camera_pose>
 
                 <view_controller>orbit</view_controller>
+
+                <horizontal_fov>90</horizontal_fov>
 
                 <camera_clip>
                     <near>0.1</near>
@@ -1645,6 +2434,8 @@ def create_world(folder):
                 {quiet_gui}
 
             </plugin>
+
+            {camera_panel_plugins(quiet_gui)}
 
             <plugin
                 filename="WorldControl"

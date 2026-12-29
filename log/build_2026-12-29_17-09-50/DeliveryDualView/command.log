@@ -1,0 +1,4 @@
+Invoking command in '/home/lap/delivery_robot_ws/build/DeliveryDualView': /usr/bin/cmake /home/lap/delivery_robot_ws/native_camera -DCMAKE_INSTALL_PREFIX=/home/lap/delivery_robot_ws/install/DeliveryDualView
+Invoked command in '/home/lap/delivery_robot_ws/build/DeliveryDualView' returned '0': /usr/bin/cmake /home/lap/delivery_robot_ws/native_camera -DCMAKE_INSTALL_PREFIX=/home/lap/delivery_robot_ws/install/DeliveryDualView
+Invoking command in '/home/lap/delivery_robot_ws/build/DeliveryDualView': /usr/bin/cmake --build /home/lap/delivery_robot_ws/build/DeliveryDualView -- -j16 -l16
+Invoked command in '/home/lap/delivery_robot_ws/build/DeliveryDualView' returned '2': /usr/bin/cmake --build /home/lap/delivery_robot_ws/build/DeliveryDualView -- -j16 -l16
